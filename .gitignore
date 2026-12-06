@@ -1,3 +1,8 @@
+# ==========================================
+# SE307-19 - Earthquake Catalogue Explorer
+# Project-specific ignore rules
+# ==========================================
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -218,3 +223,32 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# macOS system files
+.DS_Store
+.AppleDouble
+._*
+
+# Windows system files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Local IDE settings
+.vscode/
+.idea/
+*.code-workspace
+
+# Additional local environment files
+.env.*
+!.env.example
+
+# Temporary and backup files
+*.tmp
+*.bak
+*.swp
+
+# Keep project datasets and images tracked
+# data/earthquakes.csv
+# background/earth.jpg
+
