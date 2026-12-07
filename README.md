@@ -1,231 +1,199 @@
 # 🌍 Earthquake Catalogue Explorer
 
-**SE307 — Programming with Python | Term Project**  
+**SE307 – Programming with Python | Term Project**  
 **Topic Code:** `SE307-19`  
-**Team Size:** 5  
-**Repository:** [Fatmanur203478/SE307-19-earthquake-explorer](https://github.com/Fatmanur203478/SE307-19-earthquake-explorer)
+**Team:** 5 students  
+**Repository:** [SE307-19-earthquake-explorer](https://github.com/Fatmanur203478/SE307-19-earthquake-explorer)
 
-> **Project status:** Under development. The features below describe the project's intended functionality based on the initial project documentation. Full integration, testing, and the final presentation are still in progress.
+## About Our Project
 
-## 1. Project Overview
+We are building **Earthquake Catalogue Explorer**, a Python-based dashboard that helps us explore historical earthquake records from the USGS Earthquake Catalog. Instead of looking through thousands of rows in a spreadsheet, we can filter the data, view earthquake locations on a world map, and understand the results through charts and statistics.
 
-**Earthquake Catalogue Explorer** is a Python-based interactive dashboard for exploring **historical global earthquake records** from the USGS Earthquake Catalog. It is designed to help users filter earthquake events, examine basic statistics, compare distributions, and explore earthquake locations on an interactive world map.
+Our goal is to make earthquake data easier to explore and compare. The application is designed for **data analysis and visualization**, not for predicting future earthquakes or issuing emergency warnings.
 
-**Project goal:** Turn earthquake catalog data into an accessible, transparent, and reusable analysis tool rather than a static table of records.
+We have a working first version of the dashboard. We are continuing to test the features, improve the visualizations, and bring the different parts of the project together.
 
-**Scope:** The application analyzes *recorded earthquakes*. It does **not** predict future earthquakes, estimate personal earthquake risk, or provide emergency warnings.
+## Our Team
 
-## 2. Team Members and Responsibilities
+We are a five-person team, and each of us is responsible for a different part of the Python application. We also work together on integration, testing, and the final report.
 
-> **Team details:** The names and student numbers below have been provided by the team leader. Verify the GitHub usernames with each teammate. The assignments reflect the team's current work distribution; the final contribution descriptions must match actual GitHub commits and completed work.
-
-| Team Member | Student Number | GitHub Username | Responsibility | Assigned Files |
+| Team member | Student number | GitHub | Main responsibilities | Files |
 | --- | --- | --- | --- | --- |
-| **Fatma Nur Fidan (Team Leader)** | `230201055` | [`Fatmanur203478`](https://github.com/Fatmanur203478) | Charts, statistical calculations, README maintenance, `.gitignore` maintenance, and project coordination | `charts.py`, `statistics.py`, `README.md`, `.gitignore` |
-| **Rümeysa Savaş** | `240201009` | [`rumeysassvas`](https://github.com/rumeysassvas) | Main dashboard and interactive filtering; integration of dashboard controls | `dashboard.py`, `filters.py` |
-| **Şehle Beyza Pişkinleblebici** | `230201046` | [`SehleBeyza`](https://github.com/SehleBeyza) | Loading and preparing the earthquake dataset; CSV export | `data_loader.py`, `export.py`, `data/earthquakes.csv` |
-| **Melike Sena Yiğit** | `230201080` | [`melikesenayigit`](https://github.com/melikesenayigit) | Interactive map and map-related visual assets | `map_view.py`, `background/earth.jpg` |
-| **Ecenur Kozkıran** | `230201053` | [`Ecenur29`](https://github.com/Ecenur29) | Application entry/integration support, dependencies, setup checks, and software testing | `app.py`, `requirements.txt`, test work (as added) |
+| **Fatma Nur Fidan (Team Leader)** | 230201055 | [Fatmanur203478](https://github.com/Fatmanur203478) | Charts, statistics, README, `.gitignore`, and team coordination | `charts.py`, `statistics.py`, `README.md`, `.gitignore` |
+| **Rümeysa Savaş** | 240201009 | [rumeysassvas](https://github.com/rumeysassvas) | Dashboard layout and earthquake filters | `dashboard.py`, `filters.py` |
+| **Şehle Beyza Pişkinleblebici** | 230201046 | [SehleBeyza](https://github.com/SehleBeyza) | Loading and preparing data, CSV export | `data_loader.py`, `export.py`, `data/earthquakes.csv` |
+| **Melike Sena Yiğit** | 230201080 | [melikesenayigit](https://github.com/melikesenayigit) | Interactive earthquake map and visual assets | `map_view.py`, `background/earth.jpg` |
+| **Ecenur Kozkıran** | 230201053 | [Ecenur29](https://github.com/Ecenur29) | Application entry point, dependencies, setup checks, and testing | `app.py`, `requirements.txt`, test work |
 
-**Shared responsibilities:** All five members review integration, test the application, explain the design, contribute to the final report, and appear in the presentation video. Every team member commits their own changes through their own GitHub account throughout the project.
+These are our agreed responsibilities. We will describe our final contributions based on the work we actually complete and our GitHub commit history.
 
-**Contribution tracking:** The table above is a task allocation, **not a claim that all work has already been completed**. Update the final report's contributions section to reflect actual work and the GitHub commit history.
+## What Our Application Does
 
-## 3. Main Features
+Our current dashboard brings together the following features:
 
-The planned application includes:
-
-- **Interactive dashboard:** A user-friendly interface developed in Streamlit.
-- **Magnitude filtering:** Select a minimum and maximum earthquake magnitude.
-- **Depth filtering:** Select earthquakes within a specified depth range.
-- **Date filtering:** Restrict records to a selected date interval.
-- **Statistical overview:** Display the number of matching earthquakes, data coverage, average magnitude, maximum magnitude, and average depth.
-- **Five data visualizations:**
+- **Earthquake filters:** We can narrow down records by magnitude, depth, and date.
+- **Summary statistics:** We display the total number of matching records, data coverage, average magnitude, maximum magnitude, and average depth.
+- **Five charts:**
   1. Magnitude Distribution
   2. Depth Distribution
-  3. Magnitude vs. Depth
+  3. Magnitude vs Depth
   4. Daily Earthquake Activity
   5. Monthly Earthquake Activity
-- **Interactive world map:** Display earthquake locations with magnitude-based markers and additional information on hover.
-- **Latest earthquakes:** Show the 10 most recent records matching the selected filters.
-- **CSV export:** Allow users to download all records matching the current filters.
+- **World map:** We can see earthquake locations and explore their magnitude information.
+- **Recent records:** We can view the 10 most recent earthquakes in the selected data.
+- **CSV download:** We can export the filtered records for further analysis.
 
-**Integration requirement:** Dashboard statistics, charts, map, recent-events table, and downloaded CSV should consistently reflect the same active filters. Features should be tested in the completed application before being marked as finished.
+Our first version runs locally in Streamlit. We are still checking that every filter updates the statistics, charts, map, table, and downloaded data consistently.
 
-## 4. Technologies and Libraries
+## Tools and Libraries
 
-| Technology | Purpose |
+| Tool | How we use it |
 | --- | --- |
-| **Python** | Main programming language and application logic |
-| **Streamlit** | Interactive dashboard and user controls |
-| **Pandas** | Loading, cleaning, filtering, and exporting tabular data |
-| **NumPy** | Numerical calculations where required |
-| **Plotly** | Interactive charts and geographic visualization |
-| **Git & GitHub** | Version control, individual commits, pull requests, and collaboration |
+| **Python** | Main programming language |
+| **Streamlit** | Dashboard interface and filters |
+| **Pandas** | Reading, filtering, and preparing data |
+| **NumPy** | Numerical operations where needed |
+| **Plotly** | Interactive charts and earthquake map |
+| **GitHub** | Sharing code, tracking commits, and combining our work |
+| **VS Code** | Writing, running, and testing our Python files |
 
-Installed Python dependencies are specified in `requirements.txt`. No separate HTML/CSS/JavaScript application is required for the main functionality.
+We keep the Python packages needed to run the project in `requirements.txt`.
 
-## 5. Repository Structure
-
-The intended project structure is:
+## Project Files
 
 ```text
 SE307-19-earthquake-explorer/
 ├── background/
-│   └── earth.jpg             # Background image asset
+│   └── earth.jpg
 ├── data/
-│   └── earthquakes.csv      # Earthquake dataset
-├── app.py                   # Application entry / integration support
-├── dashboard.py             # Streamlit dashboard
-├── data_loader.py           # Data import and preparation
-├── filters.py               # Filter functions
-├── statistics.py            # Statistical calculations
-├── map_view.py              # Geographic visualization
-├── charts.py                # Data analysis charts
-├── export.py                # CSV export
-├── requirements.txt         # Python dependencies
-├── README.md                # Project documentation
-└── .gitignore               # Files excluded from Git tracking
+│   └── earthquakes.csv
+├── app.py
+├── dashboard.py
+├── data_loader.py
+├── filters.py
+├── statistics.py
+├── charts.py
+├── map_view.py
+├── export.py
+├── requirements.txt
+├── README.md
+└── .gitignore
 ```
 
-Test files may be added as the project progresses; only include them in this tree once they exist in the repository.
+Each Python file has a specific role, which makes it easier for us to work on the project as a team. We will add test files as we develop them.
 
-## 6. Installation and Setup
+## How We Set Up the Project
 
-### Prerequisites
+We use **Python 3.12** for development. The same project can be set up on Windows or macOS.
 
-- Python installed (the team should use a consistent version)
-- Git or GitHub Desktop to clone the repository
-- A terminal, such as the VS Code terminal
+### 1. Get the project files
 
-### Step 1 — Clone the repository
+We clone our repository and open the project folder:
 
 ```bash
 git clone https://github.com/Fatmanur203478/SE307-19-earthquake-explorer.git
 cd SE307-19-earthquake-explorer
 ```
 
-You may also use **GitHub Desktop → File → Clone repository** instead of the `git clone` command.
+We can also clone the repository through GitHub Desktop.
 
-### Step 2 — Create a virtual environment
-
-**Windows (PowerShell):**
-
-```powershell
-py -m venv .venv
-```
-
-**macOS / Linux:**
-
-```bash
-python3 -m venv .venv
-```
-
-### Step 3 — Activate the environment
+### 2. Create a Python environment
 
 **Windows (PowerShell):**
 
 ```powershell
+py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux:**
+**macOS:**
 
 ```bash
+python3.12 -m venv .venv
 source .venv/bin/activate
 ```
 
-### Step 4 — Install dependencies
+On a Mac with Conda installed, we can use this alternative instead of creating `.venv`:
 
-With the virtual environment active:
+```bash
+conda create -n quake-explorer python=3.12 -y
+conda activate quake-explorer
+```
+
+### 3. Install the libraries
+
+After activating **one** of the environments above, we install the required packages:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-## 7. Run the Application
+### 4. Run the dashboard
 
-From the project root, with the virtual environment active:
+From the project folder, we run:
 
 ```bash
 python -m streamlit run dashboard.py
 ```
 
-Streamlit normally opens the dashboard in a web browser. The original project documentation identifies `dashboard.py` as the Streamlit entry point; the team should verify this after integration and adjust the command here if the final entry point changes.
+The app opens in a browser, usually at `http://localhost:8501`. We leave the terminal running while using the dashboard.
 
-If the dashboard reports a missing file or dependency, verify that the project files were merged, `data/earthquakes.csv` exists, and the dependencies from `requirements.txt` are installed.
+## Where Our Data Comes From
 
-## 8. Data Source and Data Handling
+We use historical earthquake records from the **USGS Earthquake Catalog**:
 
-The earthquake records are based on the **USGS Earthquake Catalog**:
+[USGS Earthquake Catalog](https://earthquake.usgs.gov/earthquakes/search/)
 
-- Catalog: https://earthquake.usgs.gov/earthquakes/search/
-- Local dataset used by the application: `data/earthquakes.csv`
+Our local dataset is stored in `data/earthquakes.csv`. It contains the information needed to study earthquake magnitude, depth, time, and location.
 
-The dataset is intended to contain the information required for temporal, magnitude, depth, and geographic analyses. The team should document the **actual download date, covered date range, geographical scope, and any cleaning steps** when the dataset is finalized.
+We will document the dataset's exact date range, download date, geographical coverage, and cleaning decisions after checking the final CSV file. We also need to be clear about the time zone used in the dashboard.
 
-**Data-handling principles:**
+## Testing and Improvements
 
-- Validate numeric magnitude, depth, latitude, and longitude fields before using them.
-- Treat missing, invalid, or duplicate values consistently and document these decisions.
-- Clearly identify the time zone used for displayed dates/times.
-- Do not store personal information, passwords, or health records.
+We have run the first dashboard version locally on macOS with Python 3.12. The statistics, charts, map, and recent-earthquakes table appear in the browser. This is our starting point, not our final test result.
 
-## 9. Testing and Quality Checks
+Our next checks focus on:
 
-The final version should be checked for:
+- Making sure magnitude, depth, and date filters work as expected.
+- Checking that all displayed results use the same filtered records.
+- Verifying the statistical calculations against the dataset.
+- Improving the readability of the magnitude chart and world map.
+- Testing the CSV download and comparing it with the filtered table.
+- Checking empty results, missing values, and installation on both Windows and macOS.
 
-1. **Setup:** A new environment can install dependencies and launch the application using this README.
-2. **Filters:** Magnitude, depth, and date filters return the expected records.
-3. **Consistency:** Counts, charts, map locations, latest-records list, and exports reflect the active filters.
-4. **Edge cases:** Empty results, missing data, invalid dates, and unusual values are handled without crashing.
-5. **CSV export:** Downloaded rows match the selected records.
-6. **Cross-platform support:** The project can be run on both Windows and macOS.
+We will record the results of these checks, along with any remaining issues, in our final report.
 
-Document the final test outcomes and any unresolved issues in the final report. These checks are a **test plan**, not a statement that every test has already passed.
+## Current Limitations
 
-## 10. Known Limitations
+- We analyze **past earthquake records**; we do not predict future events.
+- Our results depend on the dates, locations, and completeness of the USGS data we downloaded.
+- To keep the map responsive, the current design displays up to **1,500 earthquake markers** at a time, while the statistics and other analyses use the matching records. We will check the exact selection behavior as part of testing.
+- The dashboard is still being improved, especially the map layout, graph readability, and consistency between filters and outputs.
 
-- The application analyzes historical earthquake catalog data; it **does not predict earthquakes** or issue safety alerts.
-- Based on the initial README, the map may show **up to 1,500 earthquake markers at one time** for performance, while statistics, charts, and CSV export use all filtered records. Verify this behavior in the integrated application.
-- Results depend on the geographical coverage, date range, completeness, and update time of the downloaded dataset.
-- Earthquake catalog completeness may differ by region and magnitude; comparisons should be interpreted accordingly.
+## How We Work Together
 
-## 11. Team Workflow
+We use one shared GitHub repository. Each of us works on a separate branch, commits changes from our own account, and opens a pull request before changes are merged into `main`.
 
-- One shared GitHub repository is used for the project.
-- Every member creates a feature branch for their assigned work.
-- Changes are committed regularly from each member's own GitHub account.
-- A pull request is opened and reviewed before merging into `main`.
-- `main` should be kept in a working state as the project is integrated.
-- The final report includes member-by-member contributions consistent with the commit history.
+We started by building separate modules for the dashboard, data, analysis, map, and setup. Now we are testing them together and improving the complete application step by step.
 
-**Suggested branches:** `feature/dashboard`, `feature/charts`, `feature/data-management`, `feature/map`, and `feature/project-tests`.
+## Course Submission
 
-## 12. Final Deliverables
+Our instructor cancelled the Week 10 interim report, so we will submit the project once at the final. Our final submission will include:
 
-The instructor requires a **single final submission** to STIX and GitHub; the previously described Week 10 interim report has been cancelled.
+- The complete Python project and the instructions needed to run it.
+- An **8–12-page group report** explaining our problem, design choices, implementation, tests, limitations, and each member's contribution.
+- A group presentation of approximately **10 minutes**, with every member explaining their own work.
+- A short explanation of external code, libraries, data sources, and AI tools used in the project.
 
-Final submission items:
+We will use the final deadline announced on STIX.
 
-- Complete, runnable Python source code
-- Updated README with installation steps, data sources, folder structure, responsibilities, and video link
-- **Final report (8–12 pages for a group of five)** covering the problem, design, code decisions, testing, limitations, and individual contributions
-- **Presentation video (approximately 10 minutes total)** in which **all five members appear and explain their own contributions**
-- Brief disclosure of external code, libraries, and AI tools used, including their purpose
+## Sources and Development Support
 
-**Presentation video link:** `[TO BE ADDED BEFORE FINAL SUBMISSION]`
-
-**Final STIX deadline:** `[TO BE ADDED WHEN ANNOUNCED BY THE INSTRUCTOR]`
-
-## 13. External Resources and AI Tool Disclosure
-
-- **Data source:** USGS Earthquake Catalog — historical earthquake data.
-- **Libraries:** Python, Streamlit, Pandas, NumPy, and Plotly — application development, data analysis, and visualization.
-- **AI assistance:** ChatGPT (OpenAI) was used to support the planning, organization, and revision of this README. The team should disclose any further AI-assisted coding, debugging, or documentation in the final submission according to actual use.
-- **Third-party code or other assets:** `[Record the source, license/attribution if applicable, and purpose for any externally sourced code, images, or other assets; otherwise state none after verification.]`
+- **Earthquake data:** USGS Earthquake Catalog.
+- **Python libraries:** Streamlit, Pandas, NumPy, and Plotly, for the interface, data processing, calculations, and visualization.
+- **AI support:** We used ChatGPT to help organize our project plan and review and improve the README wording. We will also report any additional AI assistance we use for coding or debugging in our final submission.
+- **Other materials:** We will check the source and usage rights of any external images or code included in the final project.
 
 ---
 
-**Earthquake Catalogue Explorer (SE307-19)** — A collaborative Python project for exploring and visualizing historical earthquake records.
-
+*Earthquake Catalogue Explorer is our SE307 group project, developed to make historical earthquake data easier to explore through Python.*
