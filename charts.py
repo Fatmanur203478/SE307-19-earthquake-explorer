@@ -11,6 +11,32 @@ def create_magnitude_chart(df):
         labels={"mag": "Magnitude", "count": "Number of Earthquakes"}
     )
 
+
+    fig = px.histogram(
+        df,
+        x="mag",
+        nbins=30,
+        color_discrete_sequence=["#4C9BE8"],
+        labels={"mag": "Magnitude", "count": "Number of Earthquakes"}
+    )
+     
+    if not df.empty:
+        min_mag = float(df["mag"].min())
+        max_mag = float(df["mag"].max())
+
+        fig.update_traces(
+            xbins=dict(
+                start=min_mag - 0.1,
+                end=max_mag + 0.1,
+                size=0.2
+            )
+        )
+
+        fig.update_xaxes(
+            range=[min_mag - 0.2, max_mag + 0.2],
+            dtick=0.5
+        )
+
     fig.update_layout(
         xaxis_title="Magnitude",
         yaxis_title="Number of Earthquakes",
@@ -35,7 +61,25 @@ def create_depth_chart(df):
             "count": "Number of Earthquakes"
         }
     )
+     
+    if not df.empty:
+        min_depth = float(df["depth"].min())
+        max_depth = float(df["depth"].max())
 
+        fig.update_traces(
+            xbins=dict(
+                start=min_depth,
+                end=max_depth + 25,
+                size=25
+            )
+        )
+
+        fig.update_xaxes(
+            range=[min(0, min_depth), max_depth + 25],
+            dtick=100
+        )
+
+    
     fig.update_layout(
         xaxis_title="Depth (km)",
         yaxis_title="Number of Earthquakes",
@@ -59,6 +103,19 @@ def create_magnitude_depth_chart(df):
             "depth": "Depth (km)",
             "mag": "Magnitude"
         }
+    )
+    
+    fig.update_traces(
+        marker=dict(
+            size=4,
+            opacity=0.55
+        ),
+        hovertemplate=(
+            "<b>Earthquake Details</b><br>"
+            "Depth: %{x:.1f} km<br>"
+            "Magnitude: %{y:.2f}"
+            "<extra></extra>"
+        )
     )
 
     fig.update_layout(
@@ -106,9 +163,22 @@ def create_daily_earthquake_chart(df):
     )
 
     fig.update_traces(
-        line=dict(color="#A78BFA", width=2),
-        marker=dict(color="#A78BFA", size=6)
+        line=dict(
+            color="#A78BFA",
+            width=2
+        ),
+        marker=dict(
+            color="#A78BFA",
+            size=3
+        ),
+        hovertemplate=(
+            "<b>Daily Earthquake Activity</b><br>"
+            "Date: %{x|%d %B %Y}<br>"
+            "Earthquakes: %{y}"
+            "<extra></extra>"
+        )
     )
+
 
     return fig
 
@@ -124,6 +194,19 @@ def create_monthly_earthquake_chart(df):
             "x": "Month",
             "y": "Number of Earthquakes"
         }
+    )
+    
+    fig.update_traces(
+        textposition="outside",
+        textangle=0,
+        textfont=dict(size=11),
+        cliponaxis=False,
+        hovertemplate=(
+            "<b>Monthly Earthquake Activity</b><br>"
+            "Month: %{x|%B %Y}<br>"
+            "Earthquakes: %{y}"
+            "<extra></extra>"
+        )
     )
 
     fig.update_layout(

@@ -14,11 +14,17 @@ from filters import (
     filter_by_date
 )
 from export import export_to_csv
-from statistics import (
+from earthquake_stats import (
+
     get_total_earthquakes,
     get_average_magnitude,
     get_max_magnitude,
-    get_average_depth
+    get_average_depth,
+    get_median_depth,
+    get_magnitude_5_plus_count,
+    get_magnitude_6_plus_count,
+    get_magnitude_7_plus_count,
+    get_top_10_largest_earthquakes
 )
 
 st.set_page_config(
@@ -129,7 +135,7 @@ else:
 
     with col2:
         st.metric(
-            label="📊 Data Coverage",
+            label="📊 Records Selected (%)",
             value=f"{len(filtered_df) / len(df) * 100:.1f}%",
             border=True
         )
@@ -148,11 +154,29 @@ else:
             border=True
         )
 
+        st.caption(
+            f"Magnitude ≥ 5.0: {get_magnitude_5_plus_count(filtered_df):,}"
+        )
+
+        st.caption(
+            f"Magnitude ≥ 6.0: {get_magnitude_6_plus_count(filtered_df):,}"
+        )
+
+        st.caption(
+            f"Magnitude ≥ 7.0: {get_magnitude_7_plus_count(filtered_df):,}"
+        )
+
+
+
     with col5:
         st.metric(
             label="🌊 Average Depth (km)",
             value=f"{get_average_depth(filtered_df):.2f}",
             border=True
+        )
+
+        st.caption(
+            f"Median Depth: {get_median_depth(filtered_df):.2f} km"
         )
 
 
@@ -226,6 +250,27 @@ else:
         f"{len(filtered_df):,} matching earthquake records."
     )    
     st.plotly_chart(earthquake_map, width="stretch", theme="streamlit")
+    
+
+    # Top 10 Largest Earthquakes
+    st.subheader("Top 10 Largest Earthquakes")
+
+    top_10 = get_top_10_largest_earthquakes(filtered_df)
+
+    top_10_display = top_10[
+        ["time", "mag", "depth", "place"]
+    ].rename(columns={
+        "time": "Date & Time",
+        "mag": "Magnitude",
+        "depth": "Depth (km)",
+        "place": "Location"
+    })
+
+    st.dataframe(
+        top_10_display,
+        width="stretch",
+        hide_index=True
+    )
 
     #Latest Earthquakes Table
     latest_earthquakes = filtered_df.sort_values(
