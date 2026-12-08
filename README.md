@@ -21,7 +21,7 @@ We are a five-person team, and each of us is responsible for a different part of
 | --- | --- | --- | --- | --- |
 | **Fatma Nur Fidan (Team Leader)** | 230201055 | [Fatmanur203478](https://github.com/Fatmanur203478) | Charts, statistics, README, `.gitignore`, and team coordination | `charts.py`, `statistics.py`, `README.md`, `.gitignore` |
 | **Rümeysa Savaş** | 240201009 | [rumeysassvas](https://github.com/rumeysassvas) | Dashboard layout and earthquake filters | `dashboard.py`, `filters.py` |
-| **Şehle Beyza Pişkinleblebici** | 230201046 | [SehleBeyza](https://github.com/SehleBeyza) | Loading and preparing data, CSV export | `data_loader.py`, `export.py`, `data/earthquakes.csv` |
+| **Sehle Beyza Pişkinleblebici** | 230201046 | [SehleBeyza](https://github.com/SehleBeyza) | Loading and preparing data, CSV export | `data_loader.py`, `export.py`, `data/earthquakes.csv` |
 | **Melike Sena Yiğit** | 230201080 | [melikesenayigit](https://github.com/melikesenayigit) | Interactive earthquake map and visual assets | `map_view.py`, `background/earth.jpg` |
 | **Ecenur Kozkıran** | 230201053 | [Ecenur29](https://github.com/Ecenur29) | Application entry point, dependencies, setup checks, and testing | `app.py`, `requirements.txt`, test work |
 
