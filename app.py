@@ -5,7 +5,7 @@ from filters import (
     filter_by_depth,
     filter_by_date
 )
-from statistics import (
+from earthquake_stats import (
     get_total_earthquakes,
     get_average_magnitude,
     get_max_magnitude,

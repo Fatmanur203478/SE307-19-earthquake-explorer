@@ -1,5 +1,5 @@
 import streamlit as st
-from data_loader import load_earthquake_data
+from data_loader import load_earthquake_data, update_earthquake_archive
 from charts import (
     create_magnitude_chart,
     create_depth_chart,
@@ -11,8 +11,11 @@ from map_view import create_earthquake_map
 from filters import (
     filter_by_magnitude_range,
     filter_by_depth,
-    filter_by_date
+    filter_by_date,
+    filter_by_country,
+    filter_by_region
 )
+from location_parser import add_location_columns
 from export import export_to_csv
 from earthquake_stats import (
 
@@ -34,12 +37,145 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
+# Load earthquake data
+@st.cache_data
+def get_data():
+    return load_earthquake_data()
+
+df = get_data()
+df = add_location_columns(df)
+
+if st.session_state.pop("refresh_success", False):
+    st.success("Earthquake data successfully refreshed!")
+
+st.markdown(
+    """
+    <style>
+    [data-testid="stSidebarCollapsedControl"]::after,
+    [data-testid="collapsedControl"]::after {
+        content: " Filters";
+        font-size: 14px;
+        font-weight: 600;
+        margin-left: 6px;
+        color: #E6EAF0;
+        white-space: nowrap;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
+
+
+# Top Navigation
+filters_col, menu_col, refresh_col = st.columns([1, 1, 1])
+
+with filters_col:
+    with st.popover("⚙ Filters", use_container_width=True):
+
+        st.markdown("#### 🌍 Filters")
+
+
+        # Country Filter
+        countries = sorted(df["country"].dropna().unique().tolist())
+
+        selected_country = st.selectbox(
+           "Country",
+           options=["All"] + countries,
+           key="filter_country"
+       )
+
+        # Region Filter
+        if selected_country == "All":
+           regions = sorted(df["region"].dropna().unique().tolist())
+        else:
+            regions = sorted(
+               df.loc[
+                   df["country"] == selected_country,
+                   "region"
+               ].dropna().unique().tolist()
+           )
+
+        selected_region = st.selectbox(
+           "Region",
+           options=["All"] + regions,
+           key="filter_region"
+       )
+
+
+        # Magnitude Filter
+        min_mag = st.slider(
+            "Minimum Magnitude",
+            min_value=-1.5,
+            max_value=10.0,
+            value=2.5,
+            step=0.1,
+            key="filter_min_mag"
+        )
+
+        # Depth Filter
+        min_depth, max_depth = st.slider(
+            "Depth Range (km)",
+            min_value=-5.0,
+            max_value=700.0,
+            value=(-5.0, 700.0),
+            step=1.0,
+            key="filter_depth"
+        )
+
+        # Date Filter
+        min_date = df["time"].min().date()
+        max_date = df["time"].max().date()
+
+        selected_dates = st.date_input(
+            "Date Range",
+            value=(min_date, max_date),
+            min_value=min_date,
+            max_value=max_date,
+            key="filter_date"
+        )
+
+        if isinstance(selected_dates, (tuple, list)) and len(selected_dates) == 2:
+            start_date, end_date = selected_dates
+        else:
+            start_date, end_date = min_date, max_date
+
+
+with menu_col:
+    with st.popover("☰ Menu", use_container_width=True):
+
+        st.markdown("### Navigation")
+
+        st.markdown("[Global Earthquake Map](#global-earthquake-map)")
+        st.markdown("[Top 10 Largest Earthquakes](#top-10-largest-earthquakes)")
+        st.markdown("[Latest Earthquakes](#latest-earthquakes)")
+        st.markdown("[Download Filtered Data](#download-filtered-data)")
+
+with refresh_col:
+
+    if st.button("🔄 Refresh Data", use_container_width=True):
+
+        try:
+            with st.spinner("Updating earthquake data from USGS..."):
+
+                update_earthquake_archive()
+
+                # Clear cached data
+                get_data.clear()
+
+                # Store success message
+                st.session_state["refresh_success"] = True
+
+                # Reload the dashboard
+                st.rerun()
+
+        except Exception as error:
+            st.error(f"Data update failed: {error}")
 
 import base64
 
 with open("background/earth.jpg", "rb") as image_file:
     image_base64 = base64.b64encode(image_file.read()).decode()
-
 
 
 st.markdown(
@@ -60,48 +196,16 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-
-
-# Load earthquake data
-@st.cache_data
-def get_data():
-    return load_earthquake_data()
-
-df = get_data()
-
-st.sidebar.header("Earthquake Filters")
-
-# Magnitude Filter
-min_mag = st.sidebar.slider(
-    "Minimum Magnitude",
-    min_value=0.0,
-    max_value=10.0,
-    value=2.5,
-    step=0.1
-)
-
-# Depth Filter
-min_depth, max_depth = st.sidebar.slider(
-    "Depth Range (km)",
-    min_value=0.0,
-    max_value=700.0,
-    value=(0.0, 700.0),
-    step=1.0
-)
-
-# Date Filter
-min_date = df["time"].min().date()
-max_date = df["time"].max().date()
-
-start_date, end_date = st.sidebar.date_input(
-    "Date Range",
-    value=(min_date, max_date),
-    min_value=min_date,
-    max_value=max_date
-)
-
 # Apply all filters
-filtered_df = filter_by_magnitude_range(df, min_mag, 10.0)
+
+filtered_df = filter_by_country(df, selected_country)
+
+filtered_df = filter_by_region(
+    filtered_df,
+    selected_region
+)
+
+filtered_df = filter_by_magnitude_range(filtered_df, min_mag, 10.0)
 
 filtered_df = filter_by_depth(
     filtered_df,
@@ -115,6 +219,7 @@ filtered_df = filter_by_date(
     end_date
 )
 
+
 if filtered_df.empty:
     st.warning(
         "No earthquakes found. Please adjust your filters."
@@ -124,8 +229,8 @@ else:
     st.subheader("Earthquake Data")
 
     col1, col2, col3, col4, col5 = st.columns(5)
-    
-    
+
+
     with col1:
         st.metric(
             label="🌍 Total Earthquakes",
@@ -151,36 +256,23 @@ else:
         st.metric(
             label="💥 Maximum Magnitude",
             value=f"{get_max_magnitude(filtered_df):.1f}",
-            border=True
+            border=True,
+            help=(
+                f"Magnitude ≥ 5.0: {get_magnitude_5_plus_count(filtered_df):,}\n\n"
+                f"Magnitude ≥ 6.0: {get_magnitude_6_plus_count(filtered_df):,}\n\n"
+                f"Magnitude ≥ 7.0: {get_magnitude_7_plus_count(filtered_df):,}"
+            )
         )
-
-        st.caption(
-            f"Magnitude ≥ 5.0: {get_magnitude_5_plus_count(filtered_df):,}"
-        )
-
-        st.caption(
-            f"Magnitude ≥ 6.0: {get_magnitude_6_plus_count(filtered_df):,}"
-        )
-
-        st.caption(
-            f"Magnitude ≥ 7.0: {get_magnitude_7_plus_count(filtered_df):,}"
-        )
-
-
 
     with col5:
         st.metric(
             label="🌊 Average Depth (km)",
             value=f"{get_average_depth(filtered_df):.2f}",
-            border=True
-        )
-
-        st.caption(
-            f"Median Depth: {get_median_depth(filtered_df):.2f} km"
+            border=True,
+            help=f"Median Depth: {get_median_depth(filtered_df):.2f} km"
         )
 
 
-    
     # Magnitude and Depth Charts
     col1, col2 = st.columns(2)
 
@@ -214,7 +306,7 @@ else:
 
     st.plotly_chart(magnitude_depth_chart, width="stretch", theme="streamlit")
 
-    
+
     # Daily and Monthly Earthquake Charts
     col1, col2 = st.columns(2)
 
@@ -250,7 +342,7 @@ else:
         f"{len(filtered_df):,} matching earthquake records."
     )    
     st.plotly_chart(earthquake_map, width="stretch", theme="streamlit")
-    
+
 
     # Top 10 Largest Earthquakes
     st.subheader("Top 10 Largest Earthquakes")
@@ -270,6 +362,15 @@ else:
         top_10_display,
         width="stretch",
         hide_index=True
+    )
+
+    top_10_csv = export_to_csv(top_10)
+
+    st.download_button(
+        label="Download Top 10 CSV",
+        data=top_10_csv,
+        file_name="top_10_largest_earthquakes.csv",
+        mime="text/csv"
     )
 
     #Latest Earthquakes Table
