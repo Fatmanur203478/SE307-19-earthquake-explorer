@@ -15,11 +15,13 @@ def create_earthquake_map(df):
         lat="latitude",
         lon="longitude",
         size="marker_size",
+        size_max=5,
         color="mag",
         color_continuous_scale="Plasma",
         hover_data=["depth", "place"]
     )
 
+    
     fig.update_layout(
         paper_bgcolor="#0E1117",
         plot_bgcolor="#0E1117",
@@ -30,15 +32,117 @@ def create_earthquake_map(df):
             ticktext=["3.0", "5.0", "7.0"]
         ),
         geo=dict(
-            bgcolor="#0E1117",
+            bgcolor="#DCEAF2",
             showland=True,
-            landcolor="#262730",
+            landcolor="#E5DFC9",
             showocean=True,
-            oceancolor="#0E1117",
+            oceancolor="#DCEAF2",
             showcountries=True,
-            countrycolor="#555B66",
+            countrycolor="#A6A6A6",
             showcoastlines=True,
-            coastlinecolor="#555B66"
+            coastlinecolor="#929292"
+        )
+    )
+
+
+    return fig
+
+
+def create_density_map(df):
+    map_df = df.copy()
+
+    # Group earthquakes into 2-degree geographic cells
+    map_df["lat_bin"] = (map_df["latitude"] // 2) * 2 + 1
+    map_df["lon_bin"] = (map_df["longitude"] // 2) * 2 + 1
+
+    density_df = (
+        map_df.groupby(["lat_bin", "lon_bin"])
+        .size()
+        .reset_index(name="count")
+    )
+
+    
+    fig = px.scatter_geo(
+        density_df,
+        lat="lat_bin",
+        lon="lon_bin",
+        color="count",
+        color_continuous_scale="Inferno",
+        hover_data={"count": True, "lat_bin": False, "lon_bin": False}
+    )
+
+    fig.update_traces(
+        marker=dict(
+            size=7,
+            opacity=0.85,
+            line=dict(width=0.4, color="#F2E8D5")
+        )
+    )
+
+
+    fig.update_layout(
+        paper_bgcolor="#0E1117",
+        plot_bgcolor="#0E1117",
+        height=650,
+        coloraxis_colorbar=dict(
+            title="Earthquake Count"
+        ),
+        geo=dict(
+            bgcolor="#DCEAF2",
+            showland=True,
+            landcolor="#E5DFC9",
+            showocean=True,
+            oceancolor="#DCEAF2",
+            showcountries=True,
+            countrycolor="#A6A6A6",
+            showcoastlines=True,
+            coastlinecolor="#929292"
+        )
+    )
+
+    return fig
+
+
+def create_depth_map(df):
+    map_df = df.copy()
+
+    if len(map_df) > 1500:
+        map_df = map_df.sample(n=1500, random_state=42)
+
+    fig = px.scatter_geo(
+        map_df,
+        lat="latitude",
+        lon="longitude",
+        color="depth",
+        color_continuous_scale="Viridis",
+        hover_data=["mag", "place", "depth"]
+    )
+
+    fig.update_traces(
+        marker=dict(
+            size=7,
+            opacity=0.85,
+            line=dict(width=0.4, color="#F2E8D5")
+        )
+    )
+
+    fig.update_layout(
+        paper_bgcolor="#0E1117",
+        plot_bgcolor="#0E1117",
+        height=650,
+        coloraxis_colorbar=dict(
+            title="Depth (km)"
+        ),
+        geo=dict(
+            bgcolor="#DCEAF2",
+            showland=True,
+            landcolor="#E5DFC9",
+            showocean=True,
+            oceancolor="#DCEAF2",
+            showcountries=True,
+            countrycolor="#A6A6A6",
+            showcoastlines=True,
+            coastlinecolor="#929292"
         )
     )
 

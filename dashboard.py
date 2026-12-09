@@ -7,7 +7,7 @@ from charts import (
     create_daily_earthquake_chart,
     create_monthly_earthquake_chart
 )
-from map_view import create_earthquake_map
+from map_view import create_earthquake_map, create_density_map, create_depth_map
 from filters import (
     filter_by_magnitude_range,
     filter_by_depth,
@@ -16,6 +16,7 @@ from filters import (
     filter_by_region
 )
 from location_parser import add_location_columns
+from fault_lines import load_fault_lines, add_fault_lines
 from export import export_to_csv
 from earthquake_stats import (
 
@@ -42,6 +43,10 @@ st.set_page_config(
 def get_data():
     return load_earthquake_data()
 
+@st.cache_data
+def get_fault_data():
+    return load_fault_lines()
+
 df = get_data()
 df = add_location_columns(df)
 
@@ -64,7 +69,6 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
-
 
 
 # Top Navigation
@@ -332,16 +336,56 @@ else:
             theme="streamlit"
         )
 
-    #Global Map
+    
+    # Global Map
     st.subheader("Global Earthquake Map")
 
-    earthquake_map = create_earthquake_map(filtered_df)
+    map_type = st.radio(
+        "Select Map View",
+        ["Locations", "Density", "Depth"],
+        horizontal=True,
+        key="map_type"
+    )
 
-    st.caption(
-        f"Map displays {min(len(filtered_df), 1500):,} of "
-        f"{len(filtered_df):,} matching earthquake records."
-    )    
-    st.plotly_chart(earthquake_map, width="stretch", theme="streamlit")
+    show_fault_lines = st.checkbox(
+        "Show Active Fault Lines",
+         value=False
+    )
+
+    if map_type == "Locations":
+        earthquake_map = create_earthquake_map(filtered_df)
+
+        st.caption(
+            f"Map displays {min(len(filtered_df), 1500):,} of "
+            f"{len(filtered_df):,} matching earthquake records."
+        )
+
+    elif map_type == "Density":
+        earthquake_map = create_density_map(filtered_df)
+
+        st.caption(
+            "Map displays earthquake concentration by geographic area."
+        )
+
+    else:
+        earthquake_map = create_depth_map(filtered_df)
+
+        st.caption(
+            f"Map displays earthquake depth for "
+            f"{min(len(filtered_df), 1500):,} records."
+        )
+
+    if show_fault_lines:
+        earthquake_map = add_fault_lines(
+            earthquake_map,
+            get_fault_data()
+        )
+
+    st.plotly_chart(
+        earthquake_map,
+        width="stretch",
+        theme="streamlit"
+    )
 
 
     # Top 10 Largest Earthquakes

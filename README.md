@@ -11,7 +11,7 @@ We are building **Earthquake Catalogue Explorer**, a Python-based dashboard that
 
 Our goal is to make earthquake data easier to explore and compare. The application is designed for **data analysis and visualization**, not for predicting future earthquakes or issuing emergency warnings.
 
-The dashboard includes interactive filters, summary statistics, charts, a world map, CSV exports, and a live data refresh feature. We are continuing to improve the visualizations and complete the remaining integration and testing tasks.
+The dashboard includes interactive filters, summary statistics, charts, multiple world map visualizations, active fault-line overlays, CSV exports, and a live data refresh feature. We have also expanded the geographical coverage of the map and added different ways to examine earthquake locations, density, and depth.
 
 ## Our Team
 
@@ -19,10 +19,8 @@ We are a five-person team, and each of us is responsible for a different part of
 
 | Team member | Student number | GitHub | Main responsibilities | Files |
 | --- | --- | --- | --- | --- |
-| **Team Member** | **Student ID** | **GitHub** | **Responsibilities** | **Files** |
-| --- | --- | --- | --- | --- |
 | **Fatma Nur Fidan (Team Leader)** | 230201055 | [Fatmanur203478](https://github.com/Fatmanur203478) | Charts, statistics, README, `.gitignore`, and team coordination | `charts.py`, `earthquake_stats.py`, `README.md`, `.gitignore` |
-| **Rümeysa Savaş** | 240201009 | [rumeysassvas](https://github.com/rumeysassvas) | Dashboard development, earthquake filters, country and region filtering, live earthquake data retrieval and refresh integration | `dashboard.py`, `filters.py`, `location_parser.py`, `data_loader.py` |
+| **Rümeysa Savaş** | 240201009 | [rumeysassvas](https://github.com/rumeysassvas) | Dashboard development, earthquake filters, country and region filtering, live earthquake data retrieval and refresh integration, active fault-line integration, and map improvements | `dashboard.py`, `filters.py`, `location_parser.py`, `data_loader.py`, `fault_lines.py`, `data/active_faults.geojson` |
 | **Sehle Beyza Pişkinleblebici** | 230201046 | [SehleBeyza](https://github.com/SehleBeyza) | Loading and preparing earthquake data, and CSV export | `data_loader.py`, `export.py`, `data/earthquakes.csv` |
 | **Melike Sena Yiğit** | 230201080 | [melikesenayigit](https://github.com/melikesenayigit) | Interactive earthquake map and visual assets | `map_view.py`, `background/earth.jpg` |
 | **Ecenur Kozkıran** | 230201053 | [Ecenur29](https://github.com/Ecenur29) | Application entry point, dependencies, setup checks, and testing | `app.py`, `requirements.txt`, test work |
@@ -42,7 +40,11 @@ Our current dashboard brings together the following features:
   3. Magnitude vs Depth
   4. Daily Earthquake Activity
   5. Monthly Earthquake Activity
-- **World map:** We can see earthquake locations and explore their magnitude information.
+- **Locations Map:** Displays earthquake locations around the world. Marker sizes and colors represent earthquake magnitudes. The geographical coverage has been expanded with additional earthquake locations.
+- **Density Map:** Groups earthquake records into geographical cells and uses color intensity to show where earthquakes are concentrated.
+- **Depth Map:** Uses a color scale to represent earthquake depths and helps compare shallow and deep earthquakes across geographical areas.
+- **Active fault lines:** We can optionally display active fault lines on the map as a separate red-line layer.
+- **Map layer control:** The active fault-line layer can be enabled or disabled using the **Show Active Fault Lines** checkbox. It works with all three map modes.
 - **Recent records:** We can view the 10 most recent earthquakes in the selected data.
 - **Largest earthquakes:** We can examine the 10 largest earthquakes in the selected data.
 - **CSV download:** We can export the filtered records for further analysis.
@@ -60,8 +62,10 @@ The dashboard uses the same filtered dataset for its statistics, charts, map, ta
 | **Streamlit** | Dashboard interface and filters |
 | **Pandas** | Reading, filtering, and preparing data |
 | **NumPy** | Numerical operations where needed |
-| **Plotly** | Interactive charts and earthquake map |
+| **Plotly** | Interactive charts and earthquake maps |
 | **Requests** | Sending requests to the USGS API |
+| **JSON** | Reading and processing GeoJSON fault-line data |
+| **GeoJSON** | Storing geographical fault-line information |
 | **GitHub** | Sharing code, tracking commits, and combining our work |
 | **VS Code** | Writing, running, and testing our Python files |
 
@@ -71,10 +75,13 @@ We keep the Python packages needed to run the project in `requirements.txt`.
 
 ```text
 SE307-19-earthquake-explorer/
+├── .streamlit/
+│   └── config.toml
 ├── background/
 │   └── earth.jpg
 ├── data/
-│   └── earthquakes.csv
+│   ├── earthquakes.csv
+│   └── active_faults.geojson
 ├── app.py
 ├── dashboard.py
 ├── data_loader.py
@@ -83,13 +90,26 @@ SE307-19-earthquake-explorer/
 ├── earthquake_stats.py
 ├── charts.py
 ├── map_view.py
+├── fault_lines.py
 ├── export.py
 ├── requirements.txt
 ├── README.md
 └── .gitignore
 ```
 
-Each Python file has a specific role, which makes it easier for us to work on the project as a team. We will add test files as we develop them.
+Each Python file has a specific role, which makes it easier for us to work on the project as a team.
+
+- `dashboard.py` brings the application components together and displays the dashboard.
+- `data_loader.py` loads and updates earthquake records.
+- `filters.py` handles the earthquake filtering operations.
+- `location_parser.py` helps identify geographical information from earthquake location descriptions.
+- `earthquake_stats.py` calculates statistical summaries.
+- `charts.py` creates the interactive charts.
+- `map_view.py` creates the earthquake map visualizations.
+- `fault_lines.py` loads and adds the active fault-line layer to the maps.
+- `export.py` handles CSV downloads.
+- `data/active_faults.geojson` stores the geographical fault-line data.
+- `data/earthquakes.csv` stores the local earthquake catalogue.
 
 ## How We Set Up the Project
 
@@ -165,7 +185,23 @@ Earthquake IDs are used to identify duplicate records. Existing records are pres
 
 The live refresh operation updates the local CSV file on the computer running the application. It does not automatically update the GitHub repository or the local datasets of other team members.
 
-We will document the dataset's exact date range, download date, geographical coverage, and cleaning decisions after checking the final CSV file. We also need to be clear about the time zone used in the dashboard.
+### Active Fault-Line Data
+
+The active fault-line visualization uses the **GEM Global Active Faults Database**.
+
+[ G​EM Global Active Faults Database ](https://github.com/GEMScienceTools/gem-global-active-faults)
+
+The harmonized fault-line data is stored in `data/active_faults.geojson` and loaded by `fault_lines.py`.
+
+The dataset contains geographical fault-line features represented as LineString geometries. These features are added to the earthquake maps as an optional visual layer.
+
+**Dataset reference:**
+
+Styron, R., & Pagani, M. (2020). The GEM Global Active Faults Database. *Earthquake Spectra, 36*(1_suppl), 160–180. https://doi.org/10.1177/8755293020944182
+
+The dataset is licensed under **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**. Appropriate attribution and applicable license requirements must be followed when using or redistributing the dataset.
+
+We will document the dataset's exact date range, download date, geographical coverage, and cleaning decisions after checking the final earthquake CSV file. We also need to be clear about the time zone used in the dashboard.
 
 ## Testing and Improvements
 
@@ -182,14 +218,18 @@ Our completed checks include:
 - Confirming that updated records are saved to the CSV archive and can be loaded again.
 - Testing the dashboard's **Refresh Data** button.
 - Checking that the existing archive is preserved and a backup is created during a successful update.
+- Testing the Locations Map with earthquake markers.
+- Testing the Density Map with geographical aggregation.
+- Testing the Depth Map with depth-based colors.
+- Checking the expanded geographical earthquake locations displayed on the map.
+- Testing the active fault-line layer in all three map modes.
+- Confirming that the active fault-line layer can be enabled and disabled using the checkbox.
 
 Our remaining improvements focus on:
 
-- Improving the readability and appearance of the magnitude and depth charts.
-- Enhancing the world map with improved marker sizes and additional visualization modes.
-- Exploring density and depth-based map views.
-- Adding a fault-line layer with an option to show or hide it.
-- Completing final checks for empty results, missing values, and installation on both Windows and macOS.
+- Completing final checks for empty results and missing values.
+- Checking installation and application behavior on both Windows and macOS.
+- Completing final integration and documentation checks with the team.
 
 We will record the results of these checks, along with any remaining issues, in our final report.
 
@@ -197,9 +237,11 @@ We will record the results of these checks, along with any remaining issues, in 
 
 - We analyze **past earthquake records**; we do not predict future events.
 - Our results depend on the dates, locations, and completeness of the USGS data.
-- To keep the map responsive, the current design displays up to **1,500 earthquake markers** at a time, while the statistics and other analyses use the matching records.
+- To keep the Locations and Depth maps responsive, the current design displays up to **1,500 earthquake markers** at a time, while the statistics and other analyses use the matching records.
+- The Density Map uses geographical aggregation, so individual earthquake markers are not displayed separately in this mode.
+- Active fault-line information depends on the coverage and accuracy of the external GEM dataset.
 - The live data refresh updates the local CSV archive on the computer running the application. Other users need to refresh their own local archives separately.
-- The dashboard is still being improved, especially the map layout, graph readability, and additional map visualization features.
+- The dashboard is designed for data exploration and educational purposes, not for earthquake prediction or emergency warnings.
 
 ## How We Work Together
 
@@ -221,6 +263,7 @@ We will use the final deadline announced on STIX.
 ## Sources and Development Support
 
 - **Earthquake data:** USGS Earthquake Catalog and USGS FDSN Event Web Service.
+- **Active fault data:** GEM Global Active Faults Database.
 - **Python libraries:** Streamlit, Pandas, NumPy, Plotly, and Requests, for the interface, data processing, calculations, and visualization.
 - **AI support:** We used ChatGPT to help organize our project plan and review and improve the README wording. We will also report any additional AI assistance we use for coding or debugging in our final submission.
 - **Other materials:** We will check the source and usage rights of any external images or code included in the final project.
