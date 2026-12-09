@@ -2,16 +2,19 @@
 import plotly.express as px
 
 def create_earthquake_map(df):
-    map_df = df
+    map_df = df.copy()
 
     if len(map_df) > 1500:
         map_df = map_df.sample(n=1500, random_state=42)
+
+    # Keep marker sizes non-negative
+    map_df["marker_size"] = map_df["mag"].clip(lower=0) + 1
 
     fig = px.scatter_geo(
         map_df,
         lat="latitude",
         lon="longitude",
-        size="mag",
+        size="marker_size",
         color="mag",
         color_continuous_scale="Plasma",
         hover_data=["depth", "place"]
