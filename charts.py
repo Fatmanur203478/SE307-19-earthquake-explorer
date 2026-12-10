@@ -3,14 +3,6 @@ import plotly.express as px
 
 def create_magnitude_chart(df):
 
-    fig = px.histogram(
-        df,
-        x="mag",
-        nbins=30,
-        color_discrete_sequence=["#4C9BE8"],
-        labels={"mag": "Magnitude", "count": "Number of Earthquakes"}
-    )
-
 
     fig = px.histogram(
         df,
@@ -214,6 +206,39 @@ def create_monthly_earthquake_chart(df):
             color="#E6EAF0",
             size=14
         ),
+    )
+
+    return fig
+
+def create_magnitude_category_chart(df):
+    from earthquake_stats import get_magnitude_category_counts
+
+    counts = get_magnitude_category_counts(df)
+
+    fig = px.bar(
+        x=list(counts.keys()),
+        y=list(counts.values()),
+        labels={
+            "x": "Magnitude Range",
+            "y": "Number of Earthquakes"
+        },
+        color_discrete_sequence=["#C76F9C"]
+    )
+
+    fig.update_traces(
+        texttemplate="%{y:,}",
+        textposition="outside",
+        hovertemplate=(
+            "<b>%{x}</b><br>"
+            "Earthquakes: %{y:,}"
+            "<extra></extra>"
+        )
+    )
+
+    fig.update_layout(
+        height=350,
+        showlegend=False,
+        margin=dict(l=10, r=10, t=35, b=10)
     )
 
     return fig
