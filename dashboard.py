@@ -5,7 +5,8 @@ from charts import (
     create_depth_chart,
     create_magnitude_depth_chart,
     create_daily_earthquake_chart,
-    create_monthly_earthquake_chart
+    create_monthly_earthquake_chart,
+    create_magnitude_category_chart,
 )
 from map_view import create_earthquake_map, create_density_map, create_depth_map
 from filters import (
@@ -30,6 +31,9 @@ from earthquake_stats import (
     get_magnitude_7_plus_count,
     get_top_10_largest_earthquakes
 )
+
+from comparison import compare_periods, get_country_summary
+import plotly.express as px
 
 st.set_page_config(
     page_title="Earthquake Catalogue Explorer",
@@ -217,6 +221,8 @@ filtered_df = filter_by_depth(
     max_depth
 )
 
+comparison_df = filtered_df.copy()
+
 filtered_df = filter_by_date(
     filtered_df,
     start_date,
@@ -261,11 +267,7 @@ else:
             label="💥 Maximum Magnitude",
             value=f"{get_max_magnitude(filtered_df):.1f}",
             border=True,
-            help=(
-                f"Magnitude ≥ 5.0: {get_magnitude_5_plus_count(filtered_df):,}\n\n"
-                f"Magnitude ≥ 6.0: {get_magnitude_6_plus_count(filtered_df):,}\n\n"
-                f"Magnitude ≥ 7.0: {get_magnitude_7_plus_count(filtered_df):,}"
-            )
+            
         )
 
     with col5:
@@ -273,7 +275,7 @@ else:
             label="🌊 Average Depth (km)",
             value=f"{get_average_depth(filtered_df):.2f}",
             border=True,
-            help=f"Median Depth: {get_median_depth(filtered_df):.2f} km"
+    
         )
 
 
@@ -281,7 +283,24 @@ else:
     col1, col2 = st.columns(2)
 
     with col1:
-        st.subheader("Magnitude Distribution")
+        
+        if "show_magnitude_info" not in st.session_state:
+            st.session_state.show_magnitude_info = False
+
+        title_col, info_col = st.columns(
+            [5, 1],
+            vertical_alignment="center"
+        )
+
+        with title_col:
+            st.subheader("Magnitude Distribution")
+
+        with info_col:
+            if st.button("ℹ️", key="magnitude_info_button"):
+                st.session_state.show_magnitude_info = (
+                    not st.session_state.show_magnitude_info
+                )
+
 
         magnitude_chart = create_magnitude_chart(filtered_df)
 
@@ -291,8 +310,45 @@ else:
             theme="streamlit"
         )
 
+        
+        if st.session_state.show_magnitude_info:
+            st.caption(
+                "Each bar shows the number of earthquakes "
+                "within a magnitude range."
+            )
+
+            st.caption(
+                f"**Magnitude ≥ 5.0:** {get_magnitude_5_plus_count(filtered_df):,}  |  "
+                f"**≥ 6.0:** {get_magnitude_6_plus_count(filtered_df):,}  |  "
+                f"**≥ 7.0:** {get_magnitude_7_plus_count(filtered_df):,}"
+            )
+
+            st.caption(
+                "These counts are cumulative. A magnitude 7.0+ "
+                "earthquake is also included in the 5.0+ and 6.0+ counts."
+            )
+
+
+
     with col2:
-        st.subheader("Depth Distribution")
+        
+        if "show_depth_info" not in st.session_state:
+            st.session_state.show_depth_info = False
+
+        title_col, info_col = st.columns(
+            [5, 1],
+            vertical_alignment="center"
+        )
+
+        with title_col:
+            st.subheader("Depth Distribution")
+
+        with info_col:
+            if st.button("ℹ️", key="depth_info_button"):
+                st.session_state.show_depth_info = (
+                    not st.session_state.show_depth_info
+                )
+
 
         depth_chart = create_depth_chart(filtered_df)
 
@@ -301,7 +357,55 @@ else:
             width="stretch",
             theme="streamlit"
         )
+        
+        if st.session_state.show_depth_info:
+            st.caption(
+                "Each bar shows how many earthquakes occurred "
+                "within a specific depth range, measured in kilometres."
+            )
 
+            st.caption(
+                f"**Median Depth:** {get_median_depth(filtered_df):.2f} km"
+            )
+
+            st.caption(
+                "Median depth is the middle depth value. "
+                "Half of the recorded earthquake depths are at or "
+                "below this value."
+            )
+
+    
+    # Magnitude Category Analysis
+    category_title_col, category_info_col = st.columns(
+        [8, 1],
+        vertical_alignment="center"
+    )
+
+    with category_title_col:
+        st.subheader("Magnitude Category Analysis")
+
+    with category_info_col:
+        with st.popover("ℹ️"):
+            st.markdown("**How to read this chart**")
+            st.write(
+                "Each bar shows the number of earthquakes "
+                "recorded within a specific magnitude range."
+            )
+            st.write(
+                "Each earthquake belongs to only one category."
+            )
+            st.caption(
+                "The chart automatically updates when "
+                "earthquake filters are changed."
+            )
+
+    category_chart = create_magnitude_category_chart(filtered_df)
+
+    st.plotly_chart(
+        category_chart,
+        width="stretch",
+        theme="streamlit"
+    )
 
     #Magnitude / Depth Chart
     st.subheader("Magnitude vs Depth")
@@ -468,3 +572,346 @@ else:
         file_name="earthquake_data.csv",
         mime="text/csv"
     )
+
+# Earthquake Period Comparison
+st.divider()
+
+with st.expander("📅 Earthquake Period Comparison", expanded=False):
+
+    st.write(
+        "Select two date ranges to compare earthquake activity."
+    )
+
+    period_col1, period_col2 = st.columns(2)
+
+    with period_col1:
+        st.markdown("#### Period A")
+
+        dates_a = st.date_input(
+            "Select Period A",
+            value=(min_date, max_date),
+            min_value=min_date,
+            max_value=max_date,
+            key="comparison_dates_a"
+        )
+
+    with period_col2:
+        st.markdown("#### Period B")
+
+        dates_b = st.date_input(
+            "Select Period B",
+            value=(min_date, max_date),
+            min_value=min_date,
+            max_value=max_date,
+            key="comparison_dates_b"
+        )
+
+    # Compare the selected periods
+    if st.button(
+        "🔍 Compare Periods",
+        type="primary",
+        key="compare_periods_button"
+    ):
+
+        if len(dates_a) != 2 or len(dates_b) != 2:
+            st.warning(
+                "Please select a start and end date for both periods."
+            )
+
+        else:
+            results = compare_periods(
+                comparison_df,
+                dates_a[0],
+                dates_a[1],
+                dates_b[0],
+                dates_b[1]
+            )
+
+            
+            st.markdown("### Comparison Results")
+
+            period_a = results["period_a"]
+            period_b = results["period_b"]
+
+            st.caption(
+                f"Period A: {dates_a[0]:%d.%m.%Y} - "
+                f"{dates_a[1]:%d.%m.%Y}  |  "
+                f"Period B: {dates_b[0]:%d.%m.%Y} - "
+                f"{dates_b[1]:%d.%m.%Y}"
+            )
+
+            def format_value(value, decimals=2):
+                if value is None:
+                    return "N/A"
+                return f"{value:,.{decimals}f}"
+
+            comparison_table = {
+                "Metric": [
+                    "Total Earthquakes",
+                    "Daily Average",
+                    "Average Magnitude",
+                    "Maximum Magnitude",
+                    "Average Depth (km)"
+                ],
+                "Period A": [
+                    f"{period_a['total']:,}",
+                    format_value(period_a["daily_average"]),
+                    format_value(period_a["average_magnitude"]),
+                    format_value(period_a["max_magnitude"], 1),
+                    format_value(period_a["average_depth"])
+                ],
+                "Period B": [
+                    f"{period_b['total']:,}",
+                    format_value(period_b["daily_average"]),
+                    format_value(period_b["average_magnitude"]),
+                    format_value(period_b["max_magnitude"], 1),
+                    format_value(period_b["average_depth"])
+                ]
+            }
+
+            st.table(comparison_table)
+
+            # Daily Average Comparison Chart
+            
+            chart_title_col, chart_info_col = st.columns(
+                [8, 1],
+                vertical_alignment="center"
+            )
+
+            with chart_title_col:
+                st.markdown("#### Daily Average Comparison")
+
+            with chart_info_col:
+                with st.popover("ℹ️"):
+                    st.markdown("**How to read this chart**")
+
+                    st.write(
+                        "Each bar shows the average number of "
+                        "earthquake records per day in the selected period."
+                    )
+
+                    st.write(
+                        f"**Period A:** {period_a['daily_average']:.2f} "
+                        "earthquakes/day"
+                    )
+
+                    st.write(
+                        f"**Period B:** {period_b['daily_average']:.2f} "
+                        "earthquakes/day"
+                    )
+
+                    st.caption(
+                        f"Daily Average Difference (B - A): "
+                        f"{results['daily_average_difference']:+.2f} "
+                        "earthquakes/day."
+                    )
+
+
+            daily_avg_chart = px.bar(
+                x=["Period A", "Period B"],
+                y=[
+                    period_a["daily_average"],
+                    period_b["daily_average"]
+                ],
+                color=["Period A", "Period B"],
+                color_discrete_map={
+                    "Period A": "#4C9BE8",
+                    "Period B": "#20BFA9"
+                },
+                labels={
+                    "x": "Period",
+                    "y": "Earthquakes per Day"
+                }
+            )
+
+            daily_avg_chart.update_traces(
+                texttemplate="%{y:.2f}",
+                textposition="outside"
+            )
+
+            daily_avg_chart.update_traces(
+                hovertemplate=(
+                    "<b>%{x}</b><br>"
+                    "Earthquakes per day: %{y:.2f}"
+                    "<extra></extra>"
+                )
+            )
+
+
+            daily_avg_chart.update_layout(
+                showlegend=False,
+                yaxis_range=[
+                    0,
+                    max(
+                        period_a["daily_average"],
+                        period_b["daily_average"],
+                        1
+                    ) * 1.2
+                ],
+                font=dict(color="#E6EAF0", size=14)
+            )
+
+            st.plotly_chart(
+                daily_avg_chart,
+                width="stretch",
+                theme="streamlit"
+            )
+
+
+            st.info(
+                f"Total Difference (B - A): "
+                f"{results['total_difference']:+,} earthquakes"
+            )
+
+# Regional Earthquake Comparison
+st.divider()
+
+with st.expander("🌍 Regional Earthquake Comparison", expanded=False):
+
+    st.write("Select two countries to compare earthquake records.")
+
+    st.caption(
+        "This comparison uses the full earthquake dataset "
+        "and is independent of the dashboard filters."
+    )
+
+    countries = sorted(df["country"].dropna().unique().tolist())
+
+    if len(countries) < 2:
+        st.warning("Not enough countries available for comparison.")
+
+    else:
+        country_col1, country_col2 = st.columns(2)
+
+        with country_col1:
+            country_a = st.selectbox(
+                "Country A",
+                countries,
+                index=countries.index("Japan") if "Japan" in countries else 0,
+                key="comparison_country_a"
+            )
+
+        with country_col2:
+            country_b = st.selectbox(
+                "Country B",
+                countries,
+                index=countries.index("Türkiye") if "Türkiye" in countries else 1,
+                key="comparison_country_b"
+            )
+
+        if st.button("🔍 Compare Countries", key="compare_countries"):
+
+            if country_a == country_b:
+                st.warning("Please select two different countries.")
+
+            else:
+                result_a = get_country_summary(df, country_a)
+                result_b = get_country_summary(df, country_b)
+
+                def format_country_value(value, decimals=2):
+                    if value is None:
+                        return "N/A"
+                    return f"{value:,.{decimals}f}"
+
+                comparison_table = {
+                    "Metric": [
+                        "Total Earthquakes",
+                        "Average Magnitude",
+                        "Maximum Magnitude",
+                        "Average Depth (km)"
+                    ],
+                    country_a: [
+                        f"{result_a['total']:,}",
+                        format_country_value(result_a["average_magnitude"]),
+                        format_country_value(result_a["max_magnitude"], 1),
+                        format_country_value(result_a["average_depth"])
+                    ],
+                    country_b: [
+                        f"{result_b['total']:,}",
+                        format_country_value(result_b["average_magnitude"]),
+                        format_country_value(result_b["max_magnitude"], 1),
+                        format_country_value(result_b["average_depth"])
+                    ]
+                }
+
+                st.markdown("### Regional Comparison Results")
+                st.table(comparison_table)
+
+                # Country Earthquake Count Comparison Chart
+                
+                country_title_col, country_info_col = st.columns(
+                    [8, 1],
+                    vertical_alignment="center"
+                )
+
+                with country_title_col:
+                    st.markdown("#### Earthquake Count Comparison")
+
+                with country_info_col:
+                    with st.popover("ℹ️"):
+                        st.markdown("**How to read this chart**")
+
+                        st.write(
+                            "Each bar represents the number of earthquake "
+                            "records assigned to the selected country."
+                        )
+
+                        st.write(
+                            f"**{country_a}:** {result_a['total']:,} records"
+                        )
+
+                        st.write(
+                            f"**{country_b}:** {result_b['total']:,} records"
+                        )
+
+                        difference = result_b["total"] - result_a["total"]
+
+                        st.caption(
+                            f"Difference ({country_b} - {country_a}): "
+                            f"{difference:+,} records."
+                        )
+
+                        st.caption(
+                            "Results reflect the available dataset and "
+                            "country classification, not all earthquakes "
+                            "that occurred in each country."
+                        )
+
+
+                country_chart = px.bar(
+                    x=[country_a, country_b],
+                    y=[result_a["total"], result_b["total"]],
+                    color=[country_a, country_b],
+                    color_discrete_map={
+                        country_a: "#4C9BE8",
+                        country_b: "#20BFA9"
+                    },
+                    labels={
+                        "x": "Country",
+                        "y": "Number of Earthquake Records"
+                    }
+                )
+
+                country_chart.update_traces(
+                    texttemplate="%{y:,}",
+                    textposition="outside",
+                    hovertemplate=(
+                        "<b>%{x}</b><br>"
+                        "Earthquake Records: %{y:,}"
+                        "<extra></extra>"
+                    )
+                )
+
+                country_chart.update_layout(
+                    height=350,
+                    showlegend=False,
+                    margin=dict(l=10, r=10, t=30, b=10)
+                )
+
+                st.plotly_chart(
+                    country_chart,
+                    width="stretch",
+                    theme="streamlit"
+                )
+
+

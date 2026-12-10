@@ -20,18 +20,25 @@ def create_earthquake_map(df):
         color_continuous_scale="Plasma",
         hover_data=["depth", "place"]
     )
-
-    
     fig.update_layout(
         paper_bgcolor="#0E1117",
         plot_bgcolor="#0E1117",
-        height=650,
+        height=400,
+        margin=dict(l=0, r=0, t=5, b=5),
+        
+    
+
+        
+        
         coloraxis_colorbar=dict(
             title="Magnitude",
             tickvals=[3, 5, 7],
             ticktext=["3.0", "5.0", "7.0"]
         ),
         geo=dict(
+            scope="world",
+            projection=dict(type="natural earth"),
+            center=dict(lat=0, lon=0),
             bgcolor="#DCEAF2",
             showland=True,
             landcolor="#E5DFC9",
@@ -41,6 +48,7 @@ def create_earthquake_map(df):
             countrycolor="#A6A6A6",
             showcoastlines=True,
             coastlinecolor="#929292"
+
         )
     )
 
@@ -81,25 +89,29 @@ def create_density_map(df):
 
 
     fig.update_layout(
-        paper_bgcolor="#0E1117",
-        plot_bgcolor="#0E1117",
-        height=650,
-        coloraxis_colorbar=dict(
-            title="Earthquake Count"
-        ),
-        geo=dict(
-            bgcolor="#DCEAF2",
-            showland=True,
-            landcolor="#E5DFC9",
-            showocean=True,
-            oceancolor="#DCEAF2",
-            showcountries=True,
-            countrycolor="#A6A6A6",
-            showcoastlines=True,
-            coastlinecolor="#929292"
-        )
+    paper_bgcolor="#0E1117",
+    plot_bgcolor="#0E1117",
+    height=400,
+    margin=dict(l=0, r=0, t=5, b=5),
+    coloraxis_colorbar=dict(
+        title="Earthquake Count"
+    ),
+    geo=dict(
+        scope="world",
+        projection=dict(type="natural earth"),
+        center=dict(lat=0, lon=0),
+        showland=True,
+        landcolor="#E5DFC9",
+        showocean=True,
+        oceancolor="#DCEAF2",
+        showcountries=True,
+        countrycolor="#A6A6A6",
+        showcoastlines=True,
+        coastlinecolor="#929292"
     )
-
+)
+        
+       
     return fig
 
 
@@ -129,11 +141,17 @@ def create_depth_map(df):
     fig.update_layout(
         paper_bgcolor="#0E1117",
         plot_bgcolor="#0E1117",
-        height=650,
+        height=400,
+        margin=dict(l=0, r=0, t=5, b=5),
         coloraxis_colorbar=dict(
+
             title="Depth (km)"
         ),
+            
         geo=dict(
+            scope="world",
+            projection=dict(type="natural earth"),
+            center=dict(lat=0, lon=0),
             bgcolor="#DCEAF2",
             showland=True,
             landcolor="#E5DFC9",
