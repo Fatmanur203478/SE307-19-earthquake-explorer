@@ -1,8 +1,10 @@
-
 import plotly.express as px
+import streamlit as st
 
 def create_earthquake_map(df):
-    map_df = df.copy()
+    map_df = df[
+    ["latitude", "longitude", "mag", "depth", "place"]
+].copy()
 
     if len(map_df) > 1500:
         map_df = map_df.sample(n=1500, random_state=42)
@@ -26,38 +28,31 @@ def create_earthquake_map(df):
         height=400,
         margin=dict(l=0, r=0, t=5, b=5),
         
-    
-
-        
-        
         coloraxis_colorbar=dict(
             title="Magnitude",
             tickvals=[3, 5, 7],
             ticktext=["3.0", "5.0", "7.0"]
         ),
         geo=dict(
-            scope="world",
-            projection=dict(type="natural earth"),
-            center=dict(lat=0, lon=0),
-            bgcolor="#DCEAF2",
-            showland=True,
-            landcolor="#E5DFC9",
-            showocean=True,
-            oceancolor="#DCEAF2",
-            showcountries=True,
-            countrycolor="#A6A6A6",
-            showcoastlines=True,
-            coastlinecolor="#929292"
-
+        scope="world",
+        projection=dict(type="natural earth"),
+        center=dict(lat=0, lon=0),
+        bgcolor="#DCEAF2",
+        showland=True,
+        landcolor="#E5DFC9",
+        showocean=True,
+        oceancolor="#DCEAF2",
+        showcountries=True,
+        countrycolor="#A6A6A6",
+        showcoastlines=True,
+        coastlinecolor="#929292"
         )
     )
 
-
     return fig
 
-
 def create_density_map(df):
-    map_df = df.copy()
+    map_df = df[["latitude", "longitude"]].copy()
 
     # Group earthquakes into 2-degree geographic cells
     map_df["lat_bin"] = (map_df["latitude"] // 2) * 2 + 1
@@ -69,7 +64,6 @@ def create_density_map(df):
         .reset_index(name="count")
     )
 
-    
     fig = px.scatter_geo(
         density_df,
         lat="lat_bin",
@@ -86,7 +80,6 @@ def create_density_map(df):
             line=dict(width=0.4, color="#F2E8D5")
         )
     )
-
 
     fig.update_layout(
     paper_bgcolor="#0E1117",
@@ -108,15 +101,15 @@ def create_density_map(df):
         countrycolor="#A6A6A6",
         showcoastlines=True,
         coastlinecolor="#929292"
+        )
     )
-)
-        
-       
+    
     return fig
 
-
 def create_depth_map(df):
-    map_df = df.copy()
+    map_df = df[
+    ["latitude", "longitude", "depth", "mag", "place"]
+].copy()
 
     if len(map_df) > 1500:
         map_df = map_df.sample(n=1500, random_state=42)

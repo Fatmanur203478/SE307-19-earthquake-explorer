@@ -17,10 +17,9 @@ from filters import (
     filter_by_region
 )
 from location_parser import add_location_columns
-from fault_lines import load_fault_lines, add_fault_lines
+from fault_lines import add_fault_lines
 from export import export_to_csv
 from earthquake_stats import (
-
     get_total_earthquakes,
     get_average_magnitude,
     get_max_magnitude,
@@ -31,7 +30,10 @@ from earthquake_stats import (
     get_magnitude_7_plus_count,
     get_top_10_largest_earthquakes
 )
-
+from geospatial import (
+    load_turkey_provinces,
+    match_earthquakes_to_provinces
+)
 from comparison import compare_periods, get_country_summary
 import plotly.express as px
 
@@ -48,11 +50,23 @@ def get_data():
     return load_earthquake_data()
 
 @st.cache_data
-def get_fault_data():
-    return load_fault_lines()
+def get_enriched_data():
+    df = get_data()
+    df = add_location_columns(df)
 
-df = get_data()
-df = add_location_columns(df)
+    provinces = load_turkey_provinces()
+    df = match_earthquakes_to_provinces(df, provinces)
+
+    return df
+
+df = get_enriched_data()
+
+@st.cache_data
+def get_province_names():
+    provinces = load_turkey_provinces()
+    return sorted(
+        provinces["name_en"].dropna().unique().tolist()
+    )
 
 if st.session_state.pop("refresh_success", False):
     st.success("Earthquake data successfully refreshed!")
@@ -110,13 +124,24 @@ with filters_col:
            key="filter_region"
        )
 
+        # Province Filter
+        if selected_country == "Türkiye":
+            provinces_list = get_province_names()
+
+            selected_province = st.selectbox(
+                "Province",
+                options=["All"] + provinces_list,
+                key="filter_province"
+            )
+        else:
+            selected_province = "All"
 
         # Magnitude Filter
         min_mag = st.slider(
             "Minimum Magnitude",
             min_value=-1.5,
             max_value=10.0,
-            value=2.5,
+            value=-1.5,
             step=0.1,
             key="filter_min_mag"
         )
@@ -154,10 +179,20 @@ with menu_col:
 
         st.markdown("### Navigation")
 
+        st.markdown("**Visualizations**")
+        st.markdown("[Charts & Visualizations](#charts-and-visualizations)")
+
+        st.markdown("**Maps**")
         st.markdown("[Global Earthquake Map](#global-earthquake-map)")
+
+        st.markdown("**Earthquake Records**")
         st.markdown("[Top 10 Largest Earthquakes](#top-10-largest-earthquakes)")
         st.markdown("[Latest Earthquakes](#latest-earthquakes)")
-        st.markdown("[Download Filtered Data](#download-filtered-data)")
+
+        st.markdown("**Comparisons**")
+        st.markdown("[Period Comparison](#period-comparison)")
+        st.markdown("[Regional Comparison](#regional-comparison)")
+
 
 with refresh_col:
 
@@ -170,6 +205,7 @@ with refresh_col:
 
                 # Clear cached data
                 get_data.clear()
+                get_enriched_data.clear()
 
                 # Store success message
                 st.session_state["refresh_success"] = True
@@ -182,8 +218,13 @@ with refresh_col:
 
 import base64
 
-with open("background/earth.jpg", "rb") as image_file:
-    image_base64 = base64.b64encode(image_file.read()).decode()
+@st.cache_data
+def get_background_image():
+    with open("background/earth.jpg", "rb") as image_file:
+        return base64.b64encode(image_file.read()).decode()
+
+
+image_base64 = get_background_image()
 
 
 st.markdown(
@@ -212,6 +253,11 @@ filtered_df = filter_by_region(
     filtered_df,
     selected_region
 )
+
+if selected_province != "All":
+    filtered_df = filtered_df[
+        filtered_df["province"] == selected_province
+    ]
 
 filtered_df = filter_by_magnitude_range(filtered_df, min_mag, 10.0)
 
@@ -278,6 +324,10 @@ else:
     
         )
 
+    st.markdown(
+    '<div id="charts-and-visualizations"></div>',
+    unsafe_allow_html=True
+)
 
     # Magnitude and Depth Charts
     col1, col2 = st.columns(2)
@@ -309,7 +359,6 @@ else:
             width="stretch",
             theme="streamlit"
         )
-
         
         if st.session_state.show_magnitude_info:
             st.caption(
@@ -327,7 +376,6 @@ else:
                 "These counts are cumulative. A magnitude 7.0+ "
                 "earthquake is also included in the 5.0+ and 6.0+ counts."
             )
-
 
 
     with col2:
@@ -480,10 +528,7 @@ else:
         )
 
     if show_fault_lines:
-        earthquake_map = add_fault_lines(
-            earthquake_map,
-            get_fault_data()
-        )
+        earthquake_map = add_fault_lines(earthquake_map)
 
     st.plotly_chart(
         earthquake_map,
@@ -573,14 +618,19 @@ else:
         mime="text/csv"
     )
 
-# Earthquake Period Comparison
-st.divider()
-
-with st.expander("📅 Earthquake Period Comparison", expanded=False):
-
-    st.write(
-        "Select two date ranges to compare earthquake activity."
+    # Earthquake Period Comparison
+    st.markdown(
+        '<div id="period-comparison"></div>',
+        unsafe_allow_html=True
     )
+
+    st.divider()
+
+    with st.expander("📅 Earthquake Period Comparison", expanded=False):
+
+        st.write(
+            "Select two date ranges to compare earthquake activity."
+        )
 
     period_col1, period_col2 = st.columns(2)
 
@@ -764,6 +814,12 @@ with st.expander("📅 Earthquake Period Comparison", expanded=False):
             )
 
 # Regional Earthquake Comparison
+
+    st.markdown(
+        '<div id="regional-comparison"></div>',
+        unsafe_allow_html=True
+    )
+
 st.divider()
 
 with st.expander("🌍 Regional Earthquake Comparison", expanded=False):

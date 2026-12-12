@@ -19,8 +19,8 @@ We are a five-person team, and each of us is responsible for a different part of
 
 | Team member | Student number | GitHub | Main responsibilities | Files |
 | --- | --- | --- | --- | --- |
-| **Fatma Nur Fidan (Team Leader)** | 230201055 | [Fatmanur203478](https://github.com/Fatmanur203478) | Charts, statistics, README, `.gitignore`, and team coordination | `charts.py`, `earthquake_stats.py`, `README.md`, `.gitignore` |
-| **Rümeysa Savaş** | 240201009 | [rumeysassvas](https://github.com/rumeysassvas) | Dashboard development, earthquake filters, country and region filtering, live earthquake data retrieval and refresh integration, active fault-line integration, and map improvements | `dashboard.py`, `filters.py`, `location_parser.py`, `data_loader.py`, `fault_lines.py`, `data/active_faults.geojson` |
+| **Fatma Nur Fidan (Team Leader)** | 230201055 | [Fatmanur203478](https://github.com/Fatmanur203478) | Charts, statistics, README, `.gitignore`, period and regional comparisons and team coordination | `charts.py`, `earthquake_stats.py`, `README.md`, `.gitignore`, `comparison.py` |
+| **Rümeysa Savaş** | 240201009 | [rumeysassvas](https://github.com/rumeysassvas) | Dashboard development, earthquake filtering, live data integration, active fault-line integration, map improvements, and geographical analysis | `dashboard.py`, `filters.py`, `location_parser.py`, `data_loader.py`, `fault_lines.py`, `geospatial.py`, `data/active_faults.geojson`, `data/turkey_provinces.geojson` |
 | **Sehle Beyza Pişkinleblebici** | 230201046 | [SehleBeyza](https://github.com/SehleBeyza) | Loading and preparing earthquake data, and CSV export | `data_loader.py`, `export.py`, `data/earthquakes.csv` |
 | **Melike Sena Yiğit** | 230201080 | [melikesenayigit](https://github.com/melikesenayigit) | Interactive earthquake map and visual assets | `map_view.py`, `background/earth.jpg` |
 | **Ecenur Kozkıran** | 230201053 | [Ecenur29](https://github.com/Ecenur29) | Application entry point, dependencies, setup checks, and testing | `app.py`, `requirements.txt`, test work |
@@ -34,12 +34,13 @@ Our current dashboard brings together the following features:
 - **Earthquake filters:** We can narrow down records by country, region, magnitude, depth, and date.
 - **Summary statistics:** We display the total number of matching records, selected data percentage, average magnitude, maximum magnitude, and average depth.
 - **Magnitude information:** Additional magnitude statistics, including the number of earthquakes with magnitudes of 5.0, 6.0, and 7.0 or higher, are available through interactive information tooltips.
-- **Five charts:**
+- **Six charts:**
   1. Magnitude Distribution
   2. Depth Distribution
   3. Magnitude vs Depth
   4. Daily Earthquake Activity
   5. Monthly Earthquake Activity
+  6. Magnitude Category Analysis
 - **Locations Map:** Displays earthquake locations around the world. Marker sizes and colors represent earthquake magnitudes. The geographical coverage has been expanded with additional earthquake locations.
 - **Density Map:** Groups earthquake records into geographical cells and uses color intensity to show where earthquakes are concentrated.
 - **Depth Map:** Uses a color scale to represent earthquake depths and helps compare shallow and deep earthquakes across geographical areas.
@@ -48,6 +49,8 @@ Our current dashboard brings together the following features:
 - **Recent records:** We can view the 10 most recent earthquakes in the selected data.
 - **Largest earthquakes:** We can examine the 10 largest earthquakes in the selected data.
 - **CSV download:** We can export the filtered records for further analysis.
+- **Period Comparison:** Allows us to compare earthquake activity across two selected date ranges.
+- **Regional Comparison:** Allows us to examine and compare earthquake activity across geographical regions.
 - **Live data refresh:** We can fetch the latest earthquake records from the USGS API and update our local CSV archive while keeping existing records.
 - **Duplicate prevention:** New and existing earthquake records are merged using their unique IDs to prevent duplicate entries.
 - **Data backup:** A backup of the existing CSV archive is created before a successful update.
@@ -62,10 +65,11 @@ The dashboard uses the same filtered dataset for its statistics, charts, map, ta
 | **Streamlit** | Dashboard interface and filters |
 | **Pandas** | Reading, filtering, and preparing data |
 | **NumPy** | Numerical operations where needed |
+| **GeoPandas** | Processing geographical data and matching earthquake records to Turkish provinces |
 | **Plotly** | Interactive charts and earthquake maps |
 | **Requests** | Sending requests to the USGS API |
-| **JSON** | Reading and processing GeoJSON fault-line data |
-| **GeoJSON** | Storing geographical fault-line information |
+| **JSON** | Reading and processing geographical data in GeoJSON format |
+| **GeoJSON** | Storing geographical information such as active fault lines and Turkish province boundaries |
 | **GitHub** | Sharing code, tracking commits, and combining our work |
 | **VS Code** | Writing, running, and testing our Python files |
 
@@ -81,6 +85,7 @@ SE307-19-earthquake-explorer/
 │   └── earth.jpg
 ├── data/
 │   ├── earthquakes.csv
+│   ├── turkey_provinces.geojson
 │   └── active_faults.geojson
 ├── app.py
 ├── dashboard.py
@@ -91,6 +96,8 @@ SE307-19-earthquake-explorer/
 ├── charts.py
 ├── map_view.py
 ├── fault_lines.py
+├── comparison.py
+├── geospatial.py
 ├── export.py
 ├── requirements.txt
 ├── README.md
@@ -107,9 +114,12 @@ Each Python file has a specific role, which makes it easier for us to work on th
 - `charts.py` creates the interactive charts.
 - `map_view.py` creates the earthquake map visualizations.
 - `fault_lines.py` loads and adds the active fault-line layer to the maps.
+- `comparison.py` handles earthquake period comparison calculations.
+- `geospatial.py` handles geographical processing and matching earthquake records to Turkish provinces.
 - `export.py` handles CSV downloads.
 - `data/active_faults.geojson` stores the geographical fault-line data.
 - `data/earthquakes.csv` stores the local earthquake catalogue.
+- `data/turkey_provinces.geojson` stores geographical boundaries of Turkish provinces for location-based analysis.
 
 ## How We Set Up the Project
 
@@ -224,6 +234,9 @@ Our completed checks include:
 - Checking the expanded geographical earthquake locations displayed on the map.
 - Testing the active fault-line layer in all three map modes.
 - Confirming that the active fault-line layer can be enabled and disabled using the checkbox.
+- Testing earthquake activity comparisons across two selected date ranges.
+- Checking regional earthquake comparisons and geographical classification.
+- Verifying the Magnitude Category Analysis chart.
 
 Our remaining improvements focus on:
 

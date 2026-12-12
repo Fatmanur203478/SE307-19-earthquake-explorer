@@ -22,16 +22,13 @@ def load_earthquake_data():
 
     return df
 
-def fetch_earthquake_data(start_time):
 
-    # USGS earthquake API URL
+def fetch_earthquake_data(start_time):
     url = "https://earthquake.usgs.gov/fdsnws/event/1/query"
 
-    # Convert start time into USGS API format
     start_time = pd.to_datetime(start_time, utc=True)
     start_time = start_time.strftime("%Y-%m-%dT%H:%M:%S")
 
-    # Request parameters
     params = {
         "format": "geojson",
         "starttime": start_time,
@@ -39,18 +36,28 @@ def fetch_earthquake_data(start_time):
         "orderby": "time-asc"
     }
 
-    # Send request to USGS
     response = requests.get(
         url,
         params=params,
         timeout=60
     )
 
-    # Check whether the request was successful
     response.raise_for_status()
 
-    # Convert response to JSON
-    data = response.json()
+    try:
+        data = response.json()
+    except ValueError as error:
+        raise ValueError(
+            "USGS API returned an invalid JSON response."
+        ) from error
+
+    if not isinstance(data, dict):
+        raise ValueError("Unexpected USGS API response format.")
+
+    if not isinstance(data.get("features"), list):
+        raise ValueError(
+            "USGS API response does not contain a valid features list."
+        )
 
     return data
 
@@ -65,8 +72,13 @@ def convert_geojson_to_dataframe(data):
 
     for feature in features:
 
-        properties = feature["properties"]
-        coordinates = feature["geometry"]["coordinates"]
+        properties = feature.get("properties") or {}
+        geometry = feature.get("geometry") or {}
+
+        coordinates = geometry.get("coordinates")
+
+        if not isinstance(coordinates, list) or len(coordinates) < 3:
+            continue
 
         earthquake = {
             "time": properties.get("time"),
@@ -93,6 +105,8 @@ def convert_geojson_to_dataframe(data):
             "magSource": properties.get("magSource")
         }
 
+        if properties.get("time") is None:
+            continue
 
         earthquakes.append(earthquake)
 
@@ -190,6 +204,12 @@ def update_earthquake_archive():
 
     # Fetch new earthquake data from USGS
     raw_data = fetch_earthquake_data(start_time)
+
+    if len(raw_data["features"]) >= 20000:
+        raise ValueError(
+            "USGS API result reached the 20,000 record limit. "
+            "Archive update stopped to prevent incomplete data."
+        )
 
     # Stop if no new data is available
     if not raw_data.get("features"):

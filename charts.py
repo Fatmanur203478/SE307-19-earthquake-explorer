@@ -1,17 +1,18 @@
 import plotly.express as px
 
-
 def create_magnitude_chart(df):
-
 
     fig = px.histogram(
         df,
         x="mag",
         nbins=30,
         color_discrete_sequence=["#4C9BE8"],
-        labels={"mag": "Magnitude", "count": "Number of Earthquakes"}
+        labels={
+            "mag": "Magnitude",
+            "count": "Number of Earthquakes"
+        }
     )
-     
+
     if not df.empty:
         min_mag = float(df["mag"].min())
         max_mag = float(df["mag"].max())
@@ -36,7 +37,7 @@ def create_magnitude_chart(df):
         font=dict(
             color="#E6EAF0",
             size=14
-        ),
+        )
     )
 
     return fig
@@ -71,7 +72,6 @@ def create_depth_chart(df):
             dtick=100
         )
 
-    
     fig.update_layout(
         xaxis_title="Depth (km)",
         yaxis_title="Number of Earthquakes",
@@ -83,6 +83,7 @@ def create_depth_chart(df):
     )
 
     return fig
+    
 def create_magnitude_depth_chart(df):
 
     fig = px.scatter(
