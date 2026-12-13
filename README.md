@@ -19,7 +19,7 @@ We are a five-person team, and each of us is responsible for a different part of
 
 | Team member | Student number | GitHub | Main responsibilities | Files |
 | --- | --- | --- | --- | --- |
-| **Fatma Nur Fidan (Team Leader)** | 230201055 | [Fatmanur203478](https://github.com/Fatmanur203478) | Charts, statistics, README, `.gitignore`, period and regional comparisons and team coordination | `charts.py`, `earthquake_stats.py`, `README.md`, `.gitignore`, `comparison.py` |
+| **Fatma Nur Fidan (Team Leader)** | 230201055 | [Fatmanur203478](https://github.com/Fatmanur203478) | Fixing and improving the five original charts, filter-based statistics, magnitude categories, Top 10 analysis, date-range and country comparisons, selected-event cards, PNG exports, dashboard integration, testing, documentation, and team coordination | `charts.py`, `earthquake_stats.py`, `comparison.py`, `dashboard.py`, `event_analysis.py`, `map_view.py`, `README.md`, `.gitignore` |
 | **Rümeysa Savaş** | 240201009 | [rumeysassvas](https://github.com/rumeysassvas) | Dashboard development, earthquake filtering, live data integration, active fault-line integration, map improvements, and geographical analysis | `dashboard.py`, `filters.py`, `location_parser.py`, `data_loader.py`, `fault_lines.py`, `geospatial.py`, `data/active_faults.geojson`, `data/turkey_provinces.geojson` |
 | **Sehle Beyza Pişkinleblebici** | 230201046 | [SehleBeyza](https://github.com/SehleBeyza) | Loading and preparing earthquake data, and CSV export | `data_loader.py`, `export.py`, `data/earthquakes.csv` |
 | **Melike Sena Yiğit** | 230201080 | [melikesenayigit](https://github.com/melikesenayigit) | Interactive earthquake map and visual assets | `map_view.py`, `background/earth.jpg` |
@@ -27,12 +27,34 @@ We are a five-person team, and each of us is responsible for a different part of
 
 These are our agreed responsibilities. We will describe our final contributions based on the work we actually complete and our GitHub commit history.
 
+### What I Worked On — Fatma Nur Fidan
+
+My main part of the project was **charts, statistics, and comparisons**. As our dashboard grew, I also worked on fixing display problems, connecting the analysis features to the existing filters, and making the results easier to understand. Since this is a group project, I made these changes within our shared application rather than rebuilding the parts my teammates were responsible for.
+
+**Fixing and improving the charts.** One of the first problems I worked on was the **Magnitude Distribution** graph, which was not displaying as expected. I corrected the plotting code and removed a repeated magnitude histogram so it would appear only once. I then went through our five existing charts — **Magnitude Distribution, Depth Distribution, Magnitude vs Depth, Daily Earthquake Activity, and Monthly Earthquake Activity** — and improved how they were displayed and how they responded to the selected data. I also checked the daily and monthly activity views to make it easier to follow changes in earthquake activity over time.
+
+**Statistics that follow the filters.** I developed the calculations in `earthquake_stats.py` and connected them to the filtered records shown in the dashboard. These include the total number of earthquakes, average and maximum magnitude, average and maximum depth, median depth, and the number of events with magnitudes **5.0+, 6.0+, and 7.0+**. I adjusted where some of the results appear, placing extra magnitude and depth information near the relevant graphs instead of crowding the main dashboard. I also added short information popovers so users can understand what a chart or statistic means without having all the explanations open all the time.
+
+**Magnitude Category Analysis.** After improving the original five charts, I added another chart to group earthquakes into magnitude ranges: **below 2.5, 2.5–3.9, 4.0–4.9, 5.0–5.9, 6.0–6.9, and 7.0 or higher**. The groups do not overlap, and their counts are calculated from the current dataset. This made it easier to compare how frequently smaller and larger earthquakes occurred.
+
+**Comparing two time periods.** I added `comparison.py` to calculate earthquake statistics for **two different date ranges (Period A and Period B)**. The comparison includes the number of earthquakes, daily averages, magnitude values, and depth values, with a chart to make the differences easier to see. I made sure this section uses the two dates chosen for the comparison rather than accidentally restricting both periods to the main dashboard's date filter.
+
+**Comparing two countries.** I expanded the comparison work so users can select **two different countries** and compare their earthquake counts, average and maximum magnitudes, and average depths. I also added a comparison chart. The dashboard gives a warning if the same country is selected twice. This feature uses the geographical information prepared by the other parts of our project.
+
+**Daily/monthly trends and the largest earthquakes.** Along with improving the daily and monthly charts, I worked on the statistics and display of the **Top 10 Largest Earthquakes** section. This helps users look at the strongest recorded events in the selected data rather than only looking at the overall averages. I kept these results connected to the dashboard filters so the different sections remain consistent.
+
+**Selected Event Analysis.** Near the end of the project, I added `event_analysis.py` and connected it to `dashboard.py`. Users can choose up to **three earthquakes** from the latest **250 records matching their filters** and open separate detail cards. Each card shows the event's time and location, magnitude, depth, depth category, available technical information, and comparisons with the filtered data, including average magnitude and median depth. The relative magnitude comparison describes the dataset; it is **not** a prediction of earthquake danger.
+
+**PNG export and final layout improvements.** I added PNG export settings for the supported Plotly charts, comparison charts, and maps, so we can save figures for the report or presentation using the camera icon. I also made smaller layout adjustments in `dashboard.py` and `map_view.py`, including reducing unnecessary map space and making the chart/statistics sections more readable. These were integration and presentation changes alongside my teammates' main dashboard and map work.
+
+I also helped coordinate the work through GitHub, updated the README and `.gitignore`, checked how the modules worked together, and tested my final changes on macOS using Python 3.12 and Streamlit.
+
 ## What Our Application Does
 
 Our current dashboard brings together the following features:
 
 - **Earthquake filters:** We can narrow down records by country, region, magnitude, depth, and date.
-- **Summary statistics:** We display the total number of matching records, selected data percentage, average magnitude, maximum magnitude, and average depth.
+- **Summary statistics:** We display the total number of matching records, selected data percentage, average magnitude, maximum magnitude, and average depth. Additional magnitude and depth statistics are shown beside the related charts and are calculated from the selected records.
 - **Magnitude information:** Additional magnitude statistics, including the number of earthquakes with magnitudes of 5.0, 6.0, and 7.0 or higher, are available through interactive information tooltips.
 - **Six charts:**
   1. Magnitude Distribution
@@ -49,8 +71,10 @@ Our current dashboard brings together the following features:
 - **Recent records:** We can view the 10 most recent earthquakes in the selected data.
 - **Largest earthquakes:** We can examine the 10 largest earthquakes in the selected data.
 - **CSV download:** We can export the filtered records for further analysis.
-- **Period Comparison:** Allows us to compare earthquake activity across two selected date ranges.
-- **Regional Comparison:** Allows us to examine and compare earthquake activity across geographical regions.
+- **Selected Event Analysis:** We can select up to three events from the latest 250 records matching the active filters. Detailed cards present magnitude, depth, location, timestamp, depth category, technical USGS fields, and comparisons with the filtered dataset. The relative magnitude rank is descriptive, not an earthquake-risk prediction.
+- **PNG chart export:** We can save supported Plotly charts and maps as PNG images using the camera icon in the plot toolbar. We tested this with the Magnitude Distribution chart.
+- **Period Comparison:** Allows us to compare earthquake activity across two selected date ranges, including event counts, daily averages, magnitude and depth statistics, and a comparison chart.
+- **Regional Comparison:** Allows us to compare two selected countries using earthquake counts, magnitude and depth summaries, and a comparison chart.
 - **Live data refresh:** We can fetch the latest earthquake records from the USGS API and update our local CSV archive while keeping existing records.
 - **Duplicate prevention:** New and existing earthquake records are merged using their unique IDs to prevent duplicate entries.
 - **Data backup:** A backup of the existing CSV archive is created before a successful update.
@@ -97,6 +121,7 @@ SE307-19-earthquake-explorer/
 ├── map_view.py
 ├── fault_lines.py
 ├── comparison.py
+├── event_analysis.py
 ├── geospatial.py
 ├── export.py
 ├── requirements.txt
@@ -114,7 +139,8 @@ Each Python file has a specific role, which makes it easier for us to work on th
 - `charts.py` creates the interactive charts.
 - `map_view.py` creates the earthquake map visualizations.
 - `fault_lines.py` loads and adds the active fault-line layer to the maps.
-- `comparison.py` handles earthquake period comparison calculations.
+- `comparison.py` handles earthquake period and regional comparison calculations.
+- `event_analysis.py` builds detailed analysis cards for user-selected earthquake records.
 - `geospatial.py` handles geographical processing and matching earthquake records to Turkish provinces.
 - `export.py` handles CSV downloads.
 - `data/active_faults.geojson` stores the geographical fault-line data.
@@ -237,6 +263,27 @@ Our completed checks include:
 - Testing earthquake activity comparisons across two selected date ranges.
 - Checking regional earthquake comparisons and geographical classification.
 - Verifying the Magnitude Category Analysis chart.
+- Selecting multiple earthquake records and displaying detailed analysis cards.
+- Downloading the Magnitude Distribution chart as a PNG file.
+- Running the updated application locally on macOS with Python 3.12.
+
+### Checks I Made for My Contributions
+
+While developing my part, I mainly used **manual checks in Streamlit**, along with Python syntax checks. These are the checks I carried out rather than a claim that every possible case has been covered:
+
+- Reopened **Magnitude Distribution** after correcting the display problem and checked that the duplicate histogram was no longer shown.
+- Reviewed the original five charts and checked their display after changing magnitude, depth, and date selections, including the daily and monthly activity views.
+- Checked that the summary values and additional magnitude/depth statistics were calculated from the records that matched the selected filters.
+- Checked the six magnitude-category counts against the records with valid magnitude values, so an event was not counted in two categories.
+- Tested **Period A / Period B** with different date ranges and checked the comparison table and daily-average chart.
+- Compared **Japan and Türkiye** as two example countries, checked the resulting summaries and chart, and verified that selecting the same country twice shows a warning.
+- Reviewed the **Top 10 Largest Earthquakes** section together with the filtered data and the other statistics.
+- Opened one and then multiple **Selected Event Analysis** cards to check their magnitude, depth, time, location, and comparison fields. We also kept the selection limited to three events in the code.
+- Downloaded `magnitude_distribution.png`, opened the saved image, and checked that the histogram and both axis labels were visible. This confirms the PNG export for that graph; the other export options are available but were not all manually checked one by one.
+- Ran Python syntax checks for the changed files and used `git diff --check` before the final commit to remove trailing-whitespace warnings.
+- Ran the dashboard from a fresh GitHub clone on a **Mac with Python 3.12**, installed packages from `requirements.txt`, and confirmed that the final Streamlit app opened locally.
+
+I used these checks to catch problems during development. Final cross-platform testing and any remaining edge cases can be covered in our group report.
 
 Our remaining improvements focus on:
 
@@ -278,7 +325,7 @@ We will use the final deadline announced on STIX.
 - **Earthquake data:** USGS Earthquake Catalog and USGS FDSN Event Web Service.
 - **Active fault data:** GEM Global Active Faults Database.
 - **Python libraries:** Streamlit, Pandas, NumPy, Plotly, and Requests, for the interface, data processing, calculations, and visualization.
-- **AI support:** We used ChatGPT to help organize our project plan and review and improve the README wording. We will also report any additional AI assistance we use for coding or debugging in our final submission.
+- **AI support:** We used ChatGPT as a support tool during planning, coding, debugging, and documentation. For my part, I used it to discuss chart and statistics logic, work through the magnitude graph problem, get ideas for the comparison and selected-event features, review code changes, understand errors, and improve the README. Some code was drafted or revised with AI assistance, but I reviewed the changes, integrated them with our existing project, and tested the results in VS Code and Streamlit. We are including this information so it is clear how AI helped us and what we checked ourselves.
 - **Other materials:** We will check the source and usage rights of any external images or code included in the final project.
 
 ---
