@@ -36,6 +36,22 @@ from geospatial import (
 )
 from comparison import compare_periods, get_country_summary
 import plotly.express as px
+from event_analysis import show_selected_event_details
+
+
+def png_chart_config(filename):
+    """Allow descriptive, high-resolution PNG exports via Plotly camera tool."""
+    return {
+        "displaylogo": False,
+        "toImageButtonOptions": {
+            "format": "png",
+            "filename": filename,
+            "height": 900,
+            "width": 1400,
+            "scale": 2,
+        },
+    }
+
 
 st.set_page_config(
     page_title="Earthquake Catalogue Explorer",
@@ -313,7 +329,7 @@ else:
             label="💥 Maximum Magnitude",
             value=f"{get_max_magnitude(filtered_df):.1f}",
             border=True,
-            
+
         )
 
     with col5:
@@ -321,7 +337,7 @@ else:
             label="🌊 Average Depth (km)",
             value=f"{get_average_depth(filtered_df):.2f}",
             border=True,
-    
+
         )
 
     st.markdown(
@@ -329,11 +345,16 @@ else:
     unsafe_allow_html=True
 )
 
+    st.caption(
+        "📷 Download PNG: hover over a chart, then click its "
+        "camera icon in the upper-right Plotly toolbar."
+    )
+
     # Magnitude and Depth Charts
     col1, col2 = st.columns(2)
 
     with col1:
-        
+
         if "show_magnitude_info" not in st.session_state:
             st.session_state.show_magnitude_info = False
 
@@ -355,11 +376,17 @@ else:
         magnitude_chart = create_magnitude_chart(filtered_df)
 
         st.plotly_chart(
+
             magnitude_chart,
+
             width="stretch",
-            theme="streamlit"
+
+            theme="streamlit",
+
+            config=png_chart_config("magnitude_distribution"),
+
         )
-        
+
         if st.session_state.show_magnitude_info:
             st.caption(
                 "Each bar shows the number of earthquakes "
@@ -379,7 +406,7 @@ else:
 
 
     with col2:
-        
+
         if "show_depth_info" not in st.session_state:
             st.session_state.show_depth_info = False
 
@@ -401,11 +428,17 @@ else:
         depth_chart = create_depth_chart(filtered_df)
 
         st.plotly_chart(
+
             depth_chart,
+
             width="stretch",
-            theme="streamlit"
+
+            theme="streamlit",
+
+            config=png_chart_config("depth_distribution"),
+
         )
-        
+
         if st.session_state.show_depth_info:
             st.caption(
                 "Each bar shows how many earthquakes occurred "
@@ -422,7 +455,7 @@ else:
                 "below this value."
             )
 
-    
+
     # Magnitude Category Analysis
     category_title_col, category_info_col = st.columns(
         [8, 1],
@@ -450,9 +483,15 @@ else:
     category_chart = create_magnitude_category_chart(filtered_df)
 
     st.plotly_chart(
+
         category_chart,
+
         width="stretch",
-        theme="streamlit"
+
+        theme="streamlit",
+
+        config=png_chart_config("magnitude_category_analysis"),
+
     )
 
     #Magnitude / Depth Chart
@@ -460,7 +499,17 @@ else:
 
     magnitude_depth_chart = create_magnitude_depth_chart(filtered_df)
 
-    st.plotly_chart(magnitude_depth_chart, width="stretch", theme="streamlit")
+    st.plotly_chart(
+
+        magnitude_depth_chart,
+
+        width="stretch",
+
+        theme="streamlit",
+
+        config=png_chart_config("magnitude_vs_depth"),
+
+    )
 
 
     # Daily and Monthly Earthquake Charts
@@ -472,9 +521,15 @@ else:
         daily_chart = create_daily_earthquake_chart(filtered_df)
 
         st.plotly_chart(
+
             daily_chart,
+
             width="stretch",
-            theme="streamlit"
+
+            theme="streamlit",
+
+            config=png_chart_config("daily_earthquake_activity"),
+
         )
 
     with col2:
@@ -483,12 +538,18 @@ else:
         monthly_chart = create_monthly_earthquake_chart(filtered_df)
 
         st.plotly_chart(
+
             monthly_chart,
+
             width="stretch",
-            theme="streamlit"
+
+            theme="streamlit",
+
+            config=png_chart_config("monthly_earthquake_activity"),
+
         )
 
-    
+
     # Global Map
     st.subheader("Global Earthquake Map")
 
@@ -531,9 +592,15 @@ else:
         earthquake_map = add_fault_lines(earthquake_map)
 
     st.plotly_chart(
+
         earthquake_map,
+
         width="stretch",
-        theme="streamlit"
+
+        theme="streamlit",
+
+        config=png_chart_config("earthquake_map"),
+
     )
 
 
@@ -607,6 +674,9 @@ else:
         hide_index=True
     )
 
+    # Event-level drill-down uses the same filtered data as charts and maps.
+    show_selected_event_details(filtered_df)
+
     st.subheader("Download Filtered Data")
 
     csv_data = export_to_csv(filtered_df)
@@ -677,7 +747,7 @@ else:
                 dates_b[1]
             )
 
-            
+
             st.markdown("### Comparison Results")
 
             period_a = results["period_a"]
@@ -722,7 +792,7 @@ else:
             st.table(comparison_table)
 
             # Daily Average Comparison Chart
-            
+
             chart_title_col, chart_info_col = st.columns(
                 [8, 1],
                 vertical_alignment="center"
@@ -802,9 +872,15 @@ else:
             )
 
             st.plotly_chart(
+
                 daily_avg_chart,
+
                 width="stretch",
-                theme="streamlit"
+
+                theme="streamlit",
+
+                config=png_chart_config("daily_average_comparison"),
+
             )
 
 
@@ -894,7 +970,7 @@ with st.expander("🌍 Regional Earthquake Comparison", expanded=False):
                 st.table(comparison_table)
 
                 # Country Earthquake Count Comparison Chart
-                
+
                 country_title_col, country_info_col = st.columns(
                     [8, 1],
                     vertical_alignment="center"
@@ -965,9 +1041,15 @@ with st.expander("🌍 Regional Earthquake Comparison", expanded=False):
                 )
 
                 st.plotly_chart(
+
                     country_chart,
+
                     width="stretch",
-                    theme="streamlit"
+
+                    theme="streamlit",
+
+                    config=png_chart_config("country_earthquake_comparison"),
+
                 )
 
 
