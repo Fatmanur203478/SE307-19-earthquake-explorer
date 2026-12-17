@@ -285,6 +285,24 @@ While developing my part, I mainly used **manual checks in Streamlit**, along wi
 
 I used these checks to catch problems during development. Final cross-platform testing and any remaining edge cases can be covered in our group report.
 
+### Windows Setup and Testing — Melike Sena Yiğit
+
+I set up the complete application on Windows and tested the main dashboard features, so the team can confirm that the project also runs outside macOS.
+
+**Environment and installation.** I performed a fresh installation on **Windows 11 Home** using **Python 3.12.10** on 17 December 2026. I cloned the repository, created a virtual environment with `python -m venv .venv`, installed the required packages with `pip install -r requirements.txt`, and started the dashboard with `python -m streamlit run dashboard.py`. The application opened in the browser through localhost, and the local earthquake archive loaded **24,417 earthquake records** without errors.
+
+**Checks I completed:**
+
+- Confirmed that the documented installation steps work on Windows from a fresh clone, including all required packages (Streamlit, Pandas, NumPy, Plotly, GeoPandas, and Requests).
+- Verified that the dashboard opens and loads the earthquake dataset without any errors.
+- Tested the **Regional Comparison** feature with two countries (**Japan: 859** matching records, **Türkiye: 38** matching records) and checked the resulting summaries.
+- Tested the **Period Comparison** feature with two different date ranges and confirmed that the results are displayed correctly.
+- Downloaded a chart as a PNG file (`country_earthquake_comparison.png`) using the export option and confirmed the saved image.
+- Downloaded earthquake records as a CSV file (`top_10_largest_earthquakes.csv`) and confirmed the exported file.
+- Tested the empty-result behavior by setting the minimum magnitude to **9.9**: the dashboard correctly displays the "No earthquakes found. Please adjust your filters." warning instead of raising an error.
+
+These checks complete the Windows side of our cross-platform installation check. The macOS side was tested by Fatma Nur, as described in her section above.
+
 Our remaining improvements focus on:
 
 - Completing final checks for empty results and missing values.
