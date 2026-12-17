@@ -1,3 +1,4 @@
+import pandas as pd
 import plotly.express as px
 import streamlit as st
 
@@ -28,6 +29,102 @@ def create_earthquake_map(df):
         height=400,
         margin=dict(l=0, r=0, t=5, b=5),
         
+        coloraxis_colorbar=dict(
+            title="Magnitude",
+            tickvals=[3, 5, 7],
+            ticktext=["3.0", "5.0", "7.0"]
+        ),
+        geo=dict(
+        scope="world",
+        projection=dict(type="natural earth"),
+        center=dict(lat=0, lon=0),
+        bgcolor="#DCEAF2",
+        showland=True,
+        landcolor="#E5DFC9",
+        showocean=True,
+        oceancolor="#DCEAF2",
+        showcountries=True,
+        countrycolor="#A6A6A6",
+        showcoastlines=True,
+        coastlinecolor="#929292"
+        )
+    )
+
+    return fig
+
+def create_timeline_map(df, max_points=1500):
+    """Animated map view: earthquake locations build up over time.
+
+    Events are grouped into time frames (months, or years when the
+    selected date range is long) and shown cumulatively, so each
+    animation frame adds the earthquakes of that period to the map.
+    """
+
+    map_df = df[
+        ["time", "latitude", "longitude", "mag", "depth", "place"]
+    ].copy()
+
+    map_df = map_df.dropna(subset=["time", "latitude", "longitude"])
+
+    # Order events from the oldest to the newest
+    map_df = map_df.sort_values("time")
+
+    # Keep the animation responsive, like the other map modes
+    if len(map_df) > max_points:
+        map_df = map_df.sample(n=max_points, random_state=42)
+        map_df = map_df.sort_values("time")
+
+    # Use months as frames; switch to years for long date ranges
+    month_labels = map_df["time"].dt.strftime("%Y-%m")
+
+    if month_labels.nunique() > 36:
+        map_df["time_frame"] = map_df["time"].dt.strftime("%Y")
+    else:
+        map_df["time_frame"] = month_labels
+
+    frames_in_order = sorted(map_df["time_frame"].unique())
+
+    # Each frame keeps every event up to that point (cumulative view)
+    frame_data = [
+        map_df[map_df["time_frame"] <= period].assign(animation_frame=period)
+        for period in frames_in_order
+    ]
+
+    if frame_data:
+        timeline_df = pd.concat(frame_data, ignore_index=True)
+    else:
+        timeline_df = map_df.head(0).assign(
+            animation_frame=[], marker_size=[]
+        )
+
+    # Keep marker sizes non-negative
+    timeline_df["marker_size"] = timeline_df["mag"].clip(lower=0) + 1
+
+    fig = px.scatter_geo(
+        timeline_df,
+        lat="latitude",
+        lon="longitude",
+        size="marker_size",
+        size_max=5,
+        color="mag",
+        color_continuous_scale="Plasma",
+        hover_data=["depth", "place"],
+        animation_frame="animation_frame",
+        category_orders={"animation_frame": frames_in_order}
+    )
+
+    # Make the animation play a bit faster than the default speed,
+    # but only when the plotly version provides the expected controls
+    try:
+        fig.layout.updatemenus[0].buttons[0].args[2]["frame"]["duration"] = 300
+    except (IndexError, KeyError, TypeError):
+        pass
+
+    fig.update_layout(
+        paper_bgcolor="#0E1117",
+        plot_bgcolor="#0E1117",
+        height=400,
+        margin=dict(l=0, r=0, t=5, b=5),
         coloraxis_colorbar=dict(
             title="Magnitude",
             tickvals=[3, 5, 7],
