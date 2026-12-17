@@ -8,7 +8,12 @@ from charts import (
     create_monthly_earthquake_chart,
     create_magnitude_category_chart,
 )
-from map_view import create_earthquake_map, create_density_map, create_depth_map
+from map_view import (
+    create_earthquake_map,
+    create_density_map,
+    create_depth_map,
+    create_timeline_map
+)
 from filters import (
     filter_by_magnitude_range,
     filter_by_depth,
@@ -555,7 +560,7 @@ else:
 
     map_type = st.radio(
         "Select Map View",
-        ["Locations", "Density", "Depth"],
+        ["Locations", "Density", "Depth", "Timeline"],
         horizontal=True,
         key="map_type"
     )
@@ -580,7 +585,7 @@ else:
             "Map displays earthquake concentration by geographic area."
         )
 
-    else:
+    elif map_type == "Depth":
         earthquake_map = create_depth_map(filtered_df)
 
         st.caption(
@@ -588,8 +593,22 @@ else:
             f"{min(len(filtered_df), 1500):,} records."
         )
 
+    else:
+        earthquake_map = create_timeline_map(filtered_df)
+
+        st.caption(
+            f"Map animates earthquake locations over time "
+            f"({min(len(filtered_df), 1500):,} records). "
+            f"Use the play button below the map."
+        )
+
     if show_fault_lines:
         earthquake_map = add_fault_lines(earthquake_map)
+
+        # Keep the fault-line legend readable on the dark background
+        earthquake_map.update_layout(
+            legend=dict(font=dict(color="#F2E8D5"))
+        )
 
     st.plotly_chart(
 
