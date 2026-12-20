@@ -47,3 +47,31 @@ def filter_by_region(df, region):
         return df
 
     return df[df["region"] == region]
+
+
+def filter_by_province(df, province):
+    if province is None or province == "All" or "province" not in df.columns:
+        return df
+
+    return df[df["province"] == province]
+
+
+def filter_by_keyword(df, keyword):
+    """Filter records by a case-insensitive literal substring across location text."""
+    if keyword is None or not str(keyword).strip():
+        return df
+
+    term = str(keyword).strip()
+    search_columns = [
+        col for col in ["place", "country", "region", "province"] if col in df.columns
+    ]
+    if not search_columns:
+        return df
+
+    mask = pd.Series(False, index=df.index)
+    for col in search_columns:
+        mask = mask | df[col].fillna("").astype(str).str.contains(
+            term, case=False, regex=False
+        )
+
+    return df[mask]

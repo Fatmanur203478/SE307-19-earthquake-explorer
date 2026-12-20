@@ -243,3 +243,100 @@ def create_magnitude_category_chart(df):
     )
 
     return fig
+
+
+def create_depth_category_chart(df):
+    """Create a bar chart breaking down Shallow, Intermediate, and Deep earthquakes."""
+    from earthquake_stats import get_depth_category_counts
+
+    counts = get_depth_category_counts(df)
+    # Hide the unclassified bar when there are no negative or missing depths
+    if counts.get("Unclassified (<0 / N/A)", 0) == 0:
+        counts = {
+            k: v for k, v in counts.items() if k != "Unclassified (<0 / N/A)"
+        }
+
+    labels = list(counts.keys())
+    values = list(counts.values())
+
+    color_map = {
+        "Shallow (<70 km)": "#20BFA9",
+        "Intermediate (70–300 km)": "#4C9BE8",
+        "Deep (300+ km)": "#A78BFA",
+        "Unclassified (<0 / N/A)": "#8C95A6",
+    }
+
+    fig = px.bar(
+        x=labels,
+        y=values,
+        color=labels,
+        color_discrete_map=color_map,
+        labels={
+            "x": "Depth Category",
+            "y": "Number of Earthquakes",
+        },
+    )
+
+    fig.update_traces(
+        texttemplate="%{y:,}",
+        textposition="outside",
+        cliponaxis=False,
+        hovertemplate=(
+            "<b>%{x}</b><br>"
+            "Earthquakes: %{y:,}"
+            "<extra></extra>"
+        ),
+    )
+
+    fig.update_layout(
+        height=350,
+        showlegend=False,
+        margin=dict(l=10, r=10, t=35, b=10),
+        font=dict(color="#E6EAF0", size=14),
+    )
+
+    return fig
+
+
+def create_turkey_province_chart(province_summary_df, top_n=10):
+    """Create a horizontal bar chart of the most active Turkish provinces."""
+    top_df = province_summary_df.head(top_n).sort_values(
+        by="total_earthquakes", ascending=True
+    )
+
+    fig = px.bar(
+        top_df,
+        x="total_earthquakes",
+        y="province",
+        orientation="h",
+        color="total_earthquakes",
+        color_continuous_scale="Tealgrn",
+        custom_data=["max_magnitude", "average_magnitude", "average_depth"],
+        labels={
+            "total_earthquakes": "Number of Earthquakes",
+            "province": "Province",
+        },
+    )
+
+    fig.update_traces(
+        texttemplate="%{x:,}",
+        textposition="outside",
+        cliponaxis=False,
+        hovertemplate=(
+            "<b>%{y}</b><br>"
+            "Earthquakes: %{x:,}<br>"
+            "Max Magnitude: %{customdata[0]:.1f}<br>"
+            "Avg Magnitude: %{customdata[1]:.2f}<br>"
+            "Avg Depth: %{customdata[2]:.1f} km"
+            "<extra></extra>"
+        ),
+    )
+
+    fig.update_layout(
+        height=380,
+        coloraxis_showscale=False,
+        margin=dict(l=10, r=30, t=20, b=10),
+        font=dict(color="#E6EAF0", size=13),
+    )
+
+    return fig

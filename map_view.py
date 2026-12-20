@@ -255,3 +255,66 @@ def create_depth_map(df):
     )
 
     return fig
+
+
+def create_turkey_province_choropleth(province_summary_df, provinces_geojson):
+    """Create a choropleth map of Turkish provinces shaded by earthquake count."""
+    all_provinces = sorted(
+        {
+            feature["properties"]["name_en"]
+            for feature in provinces_geojson.get("features", [])
+            if feature.get("properties", {}).get("name_en")
+        }
+    )
+
+    base_df = pd.DataFrame({"province": all_provinces})
+    merged_df = base_df.merge(province_summary_df, on="province", how="left")
+    merged_df["total_earthquakes"] = (
+        merged_df["total_earthquakes"].fillna(0).astype(int)
+    )
+
+    fig = px.choropleth(
+        merged_df,
+        geojson=provinces_geojson,
+        locations="province",
+        featureidkey="properties.name_en",
+        color="total_earthquakes",
+        color_continuous_scale="YlOrRd",
+        hover_name="province",
+        hover_data={
+            "province": False,
+            "total_earthquakes": ":,",
+            "average_magnitude": ":.2f",
+            "max_magnitude": ":.1f",
+            "average_depth": ":.1f",
+        },
+        labels={
+            "total_earthquakes": "Earthquakes",
+            "average_magnitude": "Avg Magnitude",
+            "max_magnitude": "Max Magnitude",
+            "average_depth": "Avg Depth (km)",
+        },
+    )
+
+    fig.update_geos(
+        fitbounds="locations",
+        visible=False,
+        bgcolor="#0E1117",
+    )
+
+    fig.update_traces(
+        marker_line_color="#2A3142",
+        marker_line_width=0.7,
+    )
+
+    fig.update_layout(
+        paper_bgcolor="#0E1117",
+        plot_bgcolor="#0E1117",
+        height=380,
+        margin=dict(l=0, r=0, t=10, b=0),
+        coloraxis_colorbar=dict(title="Earthquakes"),
+        font=dict(color="#E6EAF0", size=13),
+    )
+
+    return fig
+

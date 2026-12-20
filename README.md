@@ -21,7 +21,7 @@ We work together to develop, integrate, and test the application. The table belo
 |---|---|---|---|---|
 | **Fatma Nur Fidan (Team Leader)** | 230201055 | [Fatmanur203478](https://github.com/Fatmanur203478) | Fixing and improving the six charts, filter-based statistics, magnitude categories, Top 10 analysis, date-range and country comparisons, selected-event analysis, PNG exports, dashboard integration, testing, documentation, and team coordination | `charts.py`, `earthquake_stats.py`, `comparison.py`, `dashboard.py`, `event_analysis.py`, `map_view.py`, `README.md`, `.gitignore` |
 | **Rümeysa Savaş** | 240201009 | [rumeysassvas](https://github.com/rumeysassvas) | Dashboard development and integration, earthquake filters, country and region parsing, USGS API integration and live data refresh, duplicate prevention and backups, density and depth map development, active fault-line integration, Turkey province-based geographical matching, dashboard navigation, and testing | `dashboard.py`, `filters.py`, `location_parser.py`, `data_loader.py`, `fault_lines.py`, `map_view.py`, `geospatial.py`, `data/active_faults.geojson`, `data/turkey_provinces.geojson` |
-| **Sehle Beyza Pişkinleblebici** | 230201046 | [SehleBeyza](https://github.com/SehleBeyza) | Loading and preparing earthquake data, maintaining the local earthquake dataset, and CSV export | `data_loader.py`, `export.py`, `data/earthquakes.csv` |
+| **Sehle Beyza Pişkinleblebici** | 230201046 | [SehleBeyza](https://github.com/SehleBeyza) | Loading and preparing earthquake data, maintaining the local earthquake dataset, custom CSV upload and schema validation, dataset quality overview, enhanced CSV/JSON exports and Markdown summary reports, depth category and Turkey province analytics/choropleth map, keyword search and filter UX improvements, and automated `pytest` unit testing | `data_loader.py`, `export.py`, `filters.py`, `earthquake_stats.py`, `charts.py`, `map_view.py`, `geospatial.py`, `dashboard.py`, `tests/`, `data/earthquakes.csv`, `README.md` |
 | **Melike Sena Yiğit** | 230201080 | [melikesenayigit](https://github.com/melikesenayigit) | Interactive earthquake location and timeline maps, visual assets, installation checks, and presentation preparation. | `map_view.py`, `background/earth.jpg` |
 | **Ecenur Kozkıran** | 230201053 | [Ecenur29](https://github.com/Ecenur29) | Application entry point, dependency management, setup checks, and testing | `app.py`, `requirements.txt` |
 
@@ -29,7 +29,7 @@ We work together to develop, integrate, and test the application. The table belo
 
 - **Fatma Nur:** Developed statistical charts, earthquake magnitude categories, Top 10 rankings, period and regional comparisons, selected-event analysis, PNG export functionality, dashboard features, documentation, testing, and team coordination.
 - **Rümeysa:** Developed the main dashboard, filtering system, USGS API data retrieval and live refresh, duplicate prevention and backups, density and depth maps, active fault-line visualization, Turkey province-based geographical matching, dashboard navigation, and overall integration.
-- **Sehle:** Worked on earthquake dataset preparation, data loading, maintenance, and CSV export.
+- **Sehle:** Worked on earthquake dataset preparation, data loading, maintenance, custom CSV upload/validation, dataset quality overview, enhanced CSV/JSON and summary report exports, depth category and Turkey province analysis (Top 10 chart & choropleth map), keyword search and filter UX improvements, bug fixes, and automated `pytest` unit tests.
 - **Melike Sena:** Developed location and timeline maps, worked on visual assets and application setup, and prepared the project presentation.
 - **Ecenur:** Contributed to the application entry point, dependencies, setup, and testing.
 
@@ -37,23 +37,27 @@ We work together to develop, integrate, and test the application. The table belo
 
 Our dashboard includes the following features:
 
-- **Interactive filters:** Filter earthquake records by country, region, magnitude, depth, and date.
+- **Interactive filters:** Filter earthquake records by location keyword, country, region, Turkish province, magnitude range (min–max), depth, and date — with an active filter summary bar and one-click Reset Filters button.
 - **Summary statistics:** Display total records, selected data percentage, average and maximum magnitude, and average depth.
-- **Six interactive charts:**
+- **Seven interactive charts:**
   1. Magnitude Distribution
   2. Depth Distribution
-  3. Magnitude vs Depth
-  4. Daily Earthquake Activity
-  5. Monthly Earthquake Activity
-  6. Magnitude Category Analysis
+  3. Magnitude Category Analysis
+  4. Depth Category Analysis (Shallow, Intermediate, Deep)
+  5. Magnitude vs Depth
+  6. Daily Earthquake Activity
+  7. Monthly Earthquake Activity
 - **Global earthquake maps:** Explore earthquake locations, geographical density, depth distribution, and earthquake activity over time through four map views.
+- **Turkey Province Analysis:** View the Top 10 most active Turkish provinces, an interactive Turkey province choropleth map, and a downloadable province statistics table powered by `data/turkey_provinces.geojson`.
 - **Active fault lines:** Display an optional fault-line layer on the earthquake maps.
 - **Top 10 Largest Earthquakes:** Examine the largest events in the selected dataset.
 - **Latest Earthquakes:** View the most recent records matching the active filters.
 - **Selected Event Analysis:** Select up to three earthquakes and examine their details through individual analysis cards.
 - **Period Comparison:** Compare earthquake activity across two selected date ranges.
 - **Regional Comparison:** Compare earthquake statistics between two selected countries.
-- **CSV export:** Download filtered earthquake records.
+- **Enhanced exports & summary reports:** Export filtered data as column-selectable CSV or JSON (automatically excluding internal map geometry) and generate a downloadable Markdown analysis report.
+- **Custom CSV upload:** Upload and validate external USGS-style CSV files to explore them with the same dashboard controls.
+- **Dataset & Data Quality Overview:** Inspect archive time coverage, duplicate-ID checks, missing-value percentages by column, and local backup files.
 - **PNG export:** Save supported charts and maps as images.
 - **Live data refresh:** Retrieve newer earthquake records directly from the USGS API.
 - **Duplicate prevention and backups:** Merge records using unique earthquake IDs and create a backup before updating the local archive.
@@ -102,6 +106,14 @@ SE307-19-earthquake-explorer/
 ├── event_analysis.py
 ├── geospatial.py
 ├── export.py
+├── tests/
+│   ├── conftest.py
+│   ├── test_comparison.py
+│   ├── test_data_loader.py
+│   ├── test_earthquake_stats.py
+│   ├── test_export.py
+│   ├── test_filters.py
+│   └── test_location_parser.py
 ├── requirements.txt
 ├── README.md
 └── .gitignore
@@ -120,7 +132,8 @@ SE307-19-earthquake-explorer/
 - `comparison.py`: Handles period and regional comparison calculations.
 - `event_analysis.py`: Creates detailed analysis cards for selected earthquakes.
 - `geospatial.py`: Matches earthquake records with Turkish provinces using GeoJSON boundaries.
-- `export.py`: Handles CSV exports.
+- `export.py`: Handles column-selectable CSV and JSON exports and generates Markdown analysis reports.
+- `tests/`: Automated `pytest` unit test suite covering filtering, statistics, data loading/validation, location parsing, comparisons, and exports.
 - `data/earthquakes.csv`: Stores the local earthquake catalogue.
 - `data/active_faults.geojson`: Stores geographical active fault-line data.
 - `data/turkey_provinces.geojson`: Stores Turkish province boundaries.
@@ -195,7 +208,20 @@ The dataset is licensed under **CC BY-SA 4.0**.
 
 ## Testing
 
-We have tested the main application features locally, including:
+### Automated Unit Tests
+
+The `tests/` directory includes an automated `pytest` suite covering filters, statistics, depth and Turkey province aggregations, location parsing, period/country comparisons, GeoJSON/CSV data loading and validation, and CSV/JSON/Markdown exports.
+
+To run the test suite:
+
+```bash
+python -m pip install pytest
+python -m pytest -v
+```
+
+### Manual & Integration Testing
+
+We have also tested the main application features locally, including:
 
 - Combined country, region, magnitude, depth, and date filtering.
 - Statistical calculations and chart updates based on filtered records.
