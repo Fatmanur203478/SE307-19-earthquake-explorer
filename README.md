@@ -1,9 +1,19 @@
 # 🌍 Earthquake Catalogue Explorer
 
-**SE307 – Programming with Python | Term Project**  
+**Üsküdar University | SE307 – Programming with Python | Term Project**  
+**Instructor:** Selma Güzel  
 **Topic Code:** `SE307-19`  
 **Team:** 5 students  
 **Repository:** [SE307-19-earthquake-explorer](https://github.com/Fatmanur203478/SE307-19-earthquake-explorer)
+
+## 📘 Project Report (Google Colab Notebook) & 🎥 Presentation Video
+
+> Per course requirements, our project report consists of this GitHub `README.md` and our executable **Google Colab Project Report Notebook**.
+
+- **Colab Report Notebook:** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Fatmanur203478/SE307-19-earthquake-explorer/blob/main/SE307_19_Earthquake_Explorer_Report.ipynb)  
+  File in repository: [`SE307_19_Earthquake_Explorer_Report.ipynb`](SE307_19_Earthquake_Explorer_Report.ipynb) — covers full project architecture, data quality diagnostics, filtering, all charts & maps (including active fault lines and Turkey province choropleth), period & country comparisons, exports, and live `pytest` verification.
+- **English Presentation Video (Google Drive):** `[TODO: Add Google Drive Video Link Here — set access to "Anyone with the link" or share with selma.guzel@uskudar.edu.tr]`  
+  *(Each team member presents their own code modules and contributions in English directly over the project code.)*
 
 ## About the Project
 
@@ -21,7 +31,7 @@ We work together to develop, integrate, and test the application. The table belo
 |---|---|---|---|---|
 | **Fatma Nur Fidan (Team Leader)** | 230201055 | [Fatmanur203478](https://github.com/Fatmanur203478) | Fixing and improving the six charts, filter-based statistics, magnitude categories, Top 10 analysis, date-range and country comparisons, selected-event analysis, PNG exports, dashboard integration, testing, documentation, and team coordination | `charts.py`, `earthquake_stats.py`, `comparison.py`, `dashboard.py`, `event_analysis.py`, `map_view.py`, `README.md`, `.gitignore` |
 | **Rümeysa Savaş** | 240201009 | [rumeysassvas](https://github.com/rumeysassvas) | Dashboard development and integration, earthquake filters, country and region parsing, USGS API integration and live data refresh, duplicate prevention and backups, density and depth map development, active fault-line integration, Turkey province-based geographical matching, dashboard navigation, and testing | `dashboard.py`, `filters.py`, `location_parser.py`, `data_loader.py`, `fault_lines.py`, `map_view.py`, `geospatial.py`, `data/active_faults.geojson`, `data/turkey_provinces.geojson` |
-| **Sehle Beyza Pişkinleblebici** | 230201046 | [SehleBeyza](https://github.com/SehleBeyza) | Loading and preparing earthquake data, maintaining the local earthquake dataset, custom CSV upload and schema validation, dataset quality overview, enhanced CSV/JSON exports and Markdown summary reports, depth category and Turkey province analytics/choropleth map, keyword search and filter UX improvements, and automated `pytest` unit testing | `data_loader.py`, `export.py`, `filters.py`, `earthquake_stats.py`, `charts.py`, `map_view.py`, `geospatial.py`, `dashboard.py`, `tests/`, `data/earthquakes.csv`, `README.md` |
+| **Sehle Beyza Pişkinleblebici** | 230201046 | [SehleBeyza](https://github.com/SehleBeyza) | Loading and preparing earthquake data, maintaining the local earthquake dataset, custom CSV upload and schema validation, dataset quality overview, enhanced CSV/JSON exports and Markdown summary reports, depth category and Turkey province analytics/choropleth map, keyword search and filter UX improvements, automated `pytest` unit testing, and compiling the Google Colab project report notebook | `data_loader.py`, `export.py`, `filters.py`, `earthquake_stats.py`, `charts.py`, `map_view.py`, `geospatial.py`, `dashboard.py`, `tests/`, `SE307_19_Earthquake_Explorer_Report.ipynb`, `data/earthquakes.csv`, `README.md` |
 | **Melike Sena Yiğit** | 230201080 | [melikesenayigit](https://github.com/melikesenayigit) | Interactive earthquake location and timeline maps, visual assets, installation checks, and presentation preparation. | `map_view.py`, `background/earth.jpg` |
 | **Ecenur Kozkıran** | 230201053 | [Ecenur29](https://github.com/Ecenur29) | Application entry point, dependency management, setup checks, and testing | `app.py`, `requirements.txt` |
 
@@ -29,7 +39,7 @@ We work together to develop, integrate, and test the application. The table belo
 
 - **Fatma Nur:** Developed statistical charts, earthquake magnitude categories, Top 10 rankings, period and regional comparisons, selected-event analysis, PNG export functionality, dashboard features, documentation, testing, and team coordination.
 - **Rümeysa:** Developed the main dashboard, filtering system, USGS API data retrieval and live refresh, duplicate prevention and backups, density and depth maps, active fault-line visualization, Turkey province-based geographical matching, dashboard navigation, and overall integration.
-- **Sehle:** Worked on earthquake dataset preparation, data loading, maintenance, custom CSV upload/validation, dataset quality overview, enhanced CSV/JSON and summary report exports, depth category and Turkey province analysis (Top 10 chart & choropleth map), keyword search and filter UX improvements, bug fixes, and automated `pytest` unit tests.
+- **Sehle:** Worked on earthquake dataset preparation, data loading, maintenance, custom CSV upload/validation, dataset quality overview, enhanced CSV/JSON and summary report exports, depth category and Turkey province analysis (Top 10 chart & choropleth map), keyword search and filter UX improvements, bug fixes, automated `pytest` unit tests, and the full Google Colab project report notebook (`SE307_19_Earthquake_Explorer_Report.ipynb`).
 - **Melike Sena:** Developed location and timeline maps, worked on visual assets and application setup, and prepared the project presentation.
 - **Ecenur:** Contributed to the application entry point, dependencies, setup, and testing.
 
@@ -114,6 +124,7 @@ SE307-19-earthquake-explorer/
 │   ├── test_export.py
 │   ├── test_filters.py
 │   └── test_location_parser.py
+├── SE307_19_Earthquake_Explorer_Report.ipynb
 ├── requirements.txt
 ├── README.md
 └── .gitignore
@@ -121,19 +132,21 @@ SE307-19-earthquake-explorer/
 
 ### Main Modules
 
-- `dashboard.py`: Integrates the application components and displays the dashboard.
-- `data_loader.py`: Loads, retrieves, merges, and updates earthquake records.
-- `filters.py`: Handles magnitude, depth, date, country, and region filters.
-- `location_parser.py`: Extracts geographical information from earthquake location descriptions.
-- `earthquake_stats.py`: Calculates earthquake statistics.
-- `charts.py`: Creates the interactive charts.
-- `map_view.py`: Creates the global earthquake, density, depth, and timeline maps.
-- `fault_lines.py`: Loads and displays active fault lines.
-- `comparison.py`: Handles period and regional comparison calculations.
-- `event_analysis.py`: Creates detailed analysis cards for selected earthquakes.
+- `dashboard.py`: Integrates the application components and displays the interactive Streamlit dashboard.
+- `app.py`: Standalone CLI pipeline entry point for data loading, filtering, statistics, and CSV export checks.
+- `data_loader.py`: Loads, retrieves (USGS API), merges, backs up, validates uploaded CSVs, and computes dataset quality reports.
+- `filters.py`: Handles magnitude range, depth, date, country, region, Turkish province, and keyword filters.
+- `location_parser.py`: Extracts normalized country and region fields from USGS location descriptions.
+- `earthquake_stats.py`: Calculates summary KPIs, magnitude/depth categories, Top 10 rankings, and Turkey province summaries.
+- `charts.py`: Creates the seven analytical Plotly charts and Turkey Top 10 province bar chart.
+- `map_view.py`: Creates the global location, density, depth, animated timeline, and Turkey province choropleth maps.
+- `fault_lines.py`: Loads and displays active fault lines from the GEM GeoJSON layer.
+- `comparison.py`: Handles period-vs-period and country-vs-country comparison calculations.
+- `event_analysis.py`: Creates detailed inspection cards for selected earthquakes.
 - `geospatial.py`: Matches earthquake records with Turkish provinces using GeoJSON boundaries.
 - `export.py`: Handles column-selectable CSV and JSON exports and generates Markdown analysis reports.
-- `tests/`: Automated `pytest` unit test suite covering filtering, statistics, data loading/validation, location parsing, comparisons, and exports.
+- `tests/`: Automated `pytest` unit test suite (34 tests) covering filtering, statistics, data loading/validation, location parsing, comparisons, and exports.
+- `SE307_19_Earthquake_Explorer_Report.ipynb`: Executable Google Colab project report covering the entire project architecture, analysis, visualizations, and tests.
 - `data/earthquakes.csv`: Stores the local earthquake catalogue.
 - `data/active_faults.geojson`: Stores geographical active fault-line data.
 - `data/turkey_provinces.geojson`: Stores Turkish province boundaries.
