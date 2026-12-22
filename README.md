@@ -10,6 +10,8 @@
 
 **Repository:** [SE307-19-earthquake-explorer](https://github.com/Fatmanur203478/SE307-19-earthquake-explorer)
 
+**Project Report (Google Colab):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Fatmanur203478/SE307-19-earthquake-explorer/blob/main/SE307_19_Earthquake_Explorer_Report.ipynb) — [`SE307_19_Earthquake_Explorer_Report.ipynb`](https://github.com/Fatmanur203478/SE307-19-earthquake-explorer/blob/main/SE307_19_Earthquake_Explorer_Report.ipynb)
+
 ## About the Project
 
 **Earthquake Catalogue Explorer** is a Python-based interactive dashboard for exploring historical earthquake records from the USGS Earthquake Catalog.
@@ -123,6 +125,7 @@ SE307-19-earthquake-explorer/
 │   ├── test_export.py
 │   ├── test_filters.py
 │   └── test_location_parser.py
+├── SE307_19_Earthquake_Explorer_Report.ipynb
 ├── requirements.txt
 ├── README.md
 └── .gitignore
