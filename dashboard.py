@@ -1452,7 +1452,9 @@ with st.expander("🩺 Dataset & Data Quality Overview", expanded=False):
         )
         st.metric(
             "Local Archive / Backups",
-            f"{size_str} ({len(quality['backup_files'])} backups)",
+            size_str,
+            delta=f"{len(quality['backup_files'])} backup(s)",
+            delta_color="off",
             border=True,
         )
 

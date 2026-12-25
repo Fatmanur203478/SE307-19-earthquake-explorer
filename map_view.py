@@ -257,12 +257,60 @@ def create_depth_map(df):
     return fig
 
 
+def _ring_signed_area(ring):
+    """Return signed planar area (positive = counter-clockwise, negative = clockwise)."""
+    area = 0.0
+    for i in range(len(ring) - 1):
+        x1, y1 = ring[i][0], ring[i][1]
+        x2, y2 = ring[i + 1][0], ring[i + 1][1]
+        area += (x1 * y2) - (x2 * y1)
+    return area / 2.0
+
+
+def _orient_polygon_for_plotly(rings):
+    """Plotly D3-geo expects clockwise exterior rings and counter-clockwise holes."""
+    oriented = []
+    for idx, ring in enumerate(rings):
+        area = _ring_signed_area(ring)
+        if idx == 0 and area > 0:
+            oriented.append(list(reversed(ring)))
+        elif idx > 0 and area < 0:
+            oriented.append(list(reversed(ring)))
+        else:
+            oriented.append(ring)
+    return oriented
+
+
+def _orient_geojson_for_plotly(provinces_geojson):
+    """Return a copy of the GeoJSON with D3-geo compatible winding order."""
+    oriented_features = []
+    for feature in provinces_geojson.get("features", []):
+        geom = feature.get("geometry") or {}
+        gtype = geom.get("type")
+        coords = geom.get("coordinates", [])
+        if gtype == "Polygon":
+            new_coords = _orient_polygon_for_plotly(coords)
+        elif gtype == "MultiPolygon":
+            new_coords = [_orient_polygon_for_plotly(poly) for poly in coords]
+        else:
+            new_coords = coords
+        oriented_features.append(
+            {
+                **feature,
+                "geometry": {**geom, "coordinates": new_coords},
+            }
+        )
+    return {**provinces_geojson, "features": oriented_features}
+
+
 def create_turkey_province_choropleth(province_summary_df, provinces_geojson):
     """Create a choropleth map of Turkish provinces shaded by earthquake count."""
+    oriented_geojson = _orient_geojson_for_plotly(provinces_geojson)
+
     all_provinces = sorted(
         {
             feature["properties"]["name_en"]
-            for feature in provinces_geojson.get("features", [])
+            for feature in oriented_geojson.get("features", [])
             if feature.get("properties", {}).get("name_en")
         }
     )
@@ -275,7 +323,7 @@ def create_turkey_province_choropleth(province_summary_df, provinces_geojson):
 
     fig = px.choropleth(
         merged_df,
-        geojson=provinces_geojson,
+        geojson=oriented_geojson,
         locations="province",
         featureidkey="properties.name_en",
         color="total_earthquakes",
@@ -297,7 +345,9 @@ def create_turkey_province_choropleth(province_summary_df, provinces_geojson):
     )
 
     fig.update_geos(
-        fitbounds="locations",
+        projection_type="mercator",
+        lataxis_range=[35.5, 42.6],
+        lonaxis_range=[25.5, 45.2],
         visible=False,
         bgcolor="#0E1117",
     )
